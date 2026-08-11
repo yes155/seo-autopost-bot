@@ -71,7 +71,7 @@ templates:
 
 platforms:
   - name: x
-    enabled: true
+    enabled: false
     monthly_cap: 499
     daily_cap: 16
   - name: bsky
