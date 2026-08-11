@@ -57,8 +57,13 @@ def run(config_path, dry_run=False, only=None, count=1):
             if not poster.can_post(state):
                 notices.append(f"{name}: budget reached (monthly {state.budget(name)['month_count']}/{platform['monthly_cap']})")
                 continue
-            ok = poster.post(post, dry_run=dry_run)
-            status = "posted" if ok else "failed"
+            try:
+                ok = poster.post(post, dry_run=dry_run)
+                status = "posted" if ok else "failed"
+            except Exception as exc:
+                ok = False
+                status = f"error: {exc}"
+                print(f"[{name}] error: {exc}")
             if ok and not dry_run:
                 state.record_post(name)
             platform_hits += 1
