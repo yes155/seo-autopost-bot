@@ -1,0 +1,96 @@
+brand:
+  name: "FirstPlace SEO"
+  x_handle: "@firstplaceseo"
+  bsky_handle: "firstplaceseo.bsky.social"
+  tagline: "SEO | Semantic SEO | GEO | AI Search"
+  audience: "SEO professionals, marketers, and agency owners"
+
+topics:
+  - name: semantic_seo
+    label: "Semantic SEO"
+    keywords: ["semantic seo", "topical authority", "entity seo", "topic cluster", "entity-based"]
+  - name: geo
+    label: "GEO (Generative Engine Optimization)"
+    keywords: ["geo optimization", "generative engine optimization", "featured in ai answers", "llm visibility", "ai search visibility"]
+  - name: aiseo
+    label: "AI SEO"
+    keywords: ["ai seo", "chatgpt seo", "ai overviews", "ai search", "seo automation"]
+  - name: technical_seo
+    label: "Technical SEO"
+    keywords: ["technical seo", "core web vitals", "crawl budget", "structured data", "schema markup", "log file analysis"]
+  - name: local_seo
+    label: "Local SEO"
+    keywords: ["local seo", "local pack", "google business profile", "near me seo", "local citations"]
+  - name: general_seo
+    label: "SEO"
+    keywords: ["seo", "search engine optimization", "google ranking", "backlinks", "link building", "content strategy"]
+
+research:
+  posts_per_day: 2
+  lookback_days: 7
+  max_items_per_source: 25
+  google_news:
+    enabled: true
+  feeds:
+    - url: "https://holisticseo.digital/feed/"
+      label: "Holistic SEO (Koray Gubur)"
+    - url: "https://www.searchenginejournal.com/feed/"
+      label: "Search Engine Journal"
+    - url: "https://ahrefs.com/blog/rss/"
+      label: "Ahrefs Blog"
+    - url: "https://searchengineland.com/feed"
+      label: "Search Engine Land"
+    - url: "https://backlinko.com/feed"
+      label: "Backlinko"
+  reddit:
+    enabled: true
+    subreddits: ["SEO", "bigseo", "seogpt"]
+  youtube:
+    enabled: true
+    feeds:
+      - url: "https://www.youtube.com/feeds/videos.xml?channel_id=YOUR_KORAY_CHANNEL_ID"
+        label: "Koray Gubur YouTube"
+
+templates:
+  x:
+    - "{headline} {link} \n{tagline} {hashtags}"
+    - "{angle} \n{headline} {link} {hashtags}"
+    - "Trending in {topic}: {headline} {link} \n{tagline} {hashtags}"
+    - "Daily SEO briefing | {headline} \n{angle} {link} {hashtags}"
+  bsky:
+    - "{headline} \n\n{angle} \n{link} {hashtags}"
+    - "Today in {topic} | {headline} \n{angle} {link} {hashtags}"
+  linkedin:
+    - "{headline}\n\n{angle}. This is one of the topics shaping {topic} right now. I keep a close eye on these signals here at {brand}.\n\n{link}\n\n{tagline_human} {hashtags_linkedin}"
+  angles:
+    - "Here's what's moving in the search industry today"
+    - "Worth your attention if you live and breathe search"
+    - "This matters for anyone working on visibility and rankings"
+    - "A signal worth tracking for your content strategy"
+    - "The kind of update I watch closely for client work"
+
+platforms:
+  - name: x
+    enabled: true
+    monthly_cap: 499
+    daily_cap: 16
+  - name: bsky
+    enabled: true
+    monthly_cap: 1000
+    daily_cap: 40
+  - name: linkedin
+    enabled: false
+    monthly_cap: 500
+    daily_cap: 20
+  - name: facebook
+    enabled: false
+    monthly_cap: 500
+    daily_cap: 20
+  - name: instagram
+    enabled: false
+    monthly_cap: 500
+    daily_cap: 20
+
+outputs:
+  media_dir: "out/media"
+  state_file: "state/state.json"
