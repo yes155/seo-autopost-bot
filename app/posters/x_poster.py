@@ -7,8 +7,9 @@ class XPoster(Poster):
     name = "x"
 
     def post(self, post, dry_run=False):
-        text = post.text.get("x", "")
-        if not text:
+        texts = list(post.thread) if post.thread else [post.text.get("x", "")]
+        texts = [t.strip() for t in texts if t and t.strip()]
+        if not texts:
             return False
         if dry_run:
             return True
@@ -22,14 +23,6 @@ class XPoster(Poster):
         if not all([consumer_key, consumer_secret, access_token, access_secret]):
             print("[x] missing credentials")
             return False
-        media_ids = []
-        if post.media_path and os.path.exists(post.media_path):
-            auth = tweepy.OAuth1UserHandler(
-                consumer_key, consumer_secret, access_token, access_secret
-            )
-            v1 = tweepy.API(auth)
-            media = v1.media_upload(post.media_path)
-            media_ids.append(media.media_id_string)
         client = tweepy.Client(
             consumer_key=consumer_key,
             consumer_secret=consumer_secret,
@@ -37,9 +30,20 @@ class XPoster(Poster):
             access_token_secret=access_secret,
             bearer_token=bearer,
         )
-        kwargs = {"text": text}
-        if media_ids:
-            kwargs["media_ids"] = media_ids
-        client.create_tweet(**kwargs)
-        print(f"[x] posted: {text[:60]}...")
+        reply_id = None
+        for index, text in enumerate(texts):
+            kwargs = {"text": text}
+            if index == 0 and post.media_path and os.path.exists(post.media_path):
+                auth = tweepy.OAuth1UserHandler(
+                    consumer_key, consumer_secret, access_token, access_secret
+                )
+                v1 = tweepy.API(auth)
+                media = v1.media_upload(post.media_path)
+                kwargs["media_ids"] = [media.media_id_string]
+            if reply_id:
+                kwargs["in_reply_to_tweet_id"] = reply_id
+            resp = client.create_tweet(**kwargs)
+            if resp.data and resp.data.get("id"):
+                reply_id = resp.data["id"]
+        print(f"[x] posted thread ({len(texts)} posts): {texts[0][:60]}...")
         return True

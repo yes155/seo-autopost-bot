@@ -19,3 +19,6 @@ class Post:
     text: dict
     media_path: Optional[str] = None
     source_item: Optional[SourceItem] = None
+    thread: list = field(default_factory=list)
+    source_citation: Optional[str] = None
+    topic_tag: Optional[str] = None
