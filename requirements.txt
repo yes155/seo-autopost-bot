@@ -5,3 +5,4 @@ tweepy
 atproto
 PyYAML
 python-dotenv
+flask

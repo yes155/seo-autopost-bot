@@ -45,19 +45,29 @@ def _fit_thread_text(text, limit, link):
     return content._fit(text, link, limit)
 
 
-def run(config_path, dry_run=False, only=None, count=1):
+def _practitioner_note(config_path):
+    note_file = os.path.join(os.path.dirname(os.path.dirname(config_path)), "state", "practitioner_note.txt")
+    if os.path.exists(note_file):
+        with open(note_file, encoding="utf-8") as f:
+            note = f.read().strip()
+        if note:
+            return note
+    config = load_config(config_path)
+    return config["outputs"].get("practitioner_note", "")
+
+
+def prepare(config_path, count=1):
+    """Generate planned posts without posting anything. Returns list of dicts."""
     config = load_config(config_path)
     state = State(config["outputs"]["state_file"])
-    posters = build_posters(config)
     topics = config["topics"]
     prompt = ghostwriter.load_prompt(config["outputs"]["ghostwriter_prompt"])
     user_template = ghostwriter.load_prompt(config["outputs"]["ghostwriter_user_prompt"])
-    practitioner_note = config["outputs"].get("practitioner_note", "")
+    practitioner_note = _practitioner_note(config_path)
 
     candidates = research.fetch_all(config, state, topics)
-    results = []
+    planned = []
     selected = 0
-    notices = []
     for item in candidates:
         if selected >= count:
             break
@@ -71,13 +81,11 @@ def run(config_path, dry_run=False, only=None, count=1):
         if ghost is None:
             pass
         elif ghost.get("status") != "ready" or not ghost.get("thread"):
-            notices.append(f"skipped (insufficient data): {item.title[:70]}")
             state.mark_seen(item.url)
             continue
         else:
             thread = [t.strip() for t in ghost["thread"] if t and t.strip()][:5]
             if not thread:
-                notices.append(f"skipped (empty thread): {item.title[:70]}")
                 state.mark_seen(item.url)
                 continue
             tag_topic = _topic_for_tag(ghost.get("topic_tag"), topics)
@@ -97,6 +105,29 @@ def run(config_path, dry_run=False, only=None, count=1):
             item.title, config["brand"], topic.get("label", "SEO"), media_path
         )
 
+        planned.append(
+            {
+                "post": post,
+                "item": item,
+                "topic": topic,
+                "media_path": media_path,
+            }
+        )
+        selected += 1
+    return planned
+
+
+def run(config_path, dry_run=False, only=None, count=1):
+    config = load_config(config_path)
+    state = State(config["outputs"]["state_file"])
+    posters = build_posters(config)
+
+    planned = prepare(config_path, count=count)
+    results = []
+    notices = []
+    for planned_post in planned:
+        post = planned_post["post"]
+        item = planned_post["item"]
         for platform in config["platforms"]:
             name = platform["name"]
             if not platform.get("enabled"):
@@ -118,17 +149,17 @@ def run(config_path, dry_run=False, only=None, count=1):
                 print(f"[{name}] error: {exc}")
             if ok and not dry_run:
                 state.record_post(name)
+                state.record_history(name, post.text.get(name, ""), item.source, item.url)
             results.append(f"{name}: {status}")
         state.mark_seen(item.url)
-        selected += 1
 
     if not dry_run:
         state.save()
     summary = {
         "date": datetime.now().isoformat(),
         "dry_run": dry_run,
-        "items": len(candidates),
-        "posted": selected,
+        "items": len(planned),
+        "posted": len(planned),
         "details": [],
     }
     return summary, results, notices

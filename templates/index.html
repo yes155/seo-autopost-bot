@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ brand.name }} &mdash; Autopost Dashboard</title>
+  <style>
+    :root {
+      --bg: #0e1116; --card: #171c24; --card2: #1e2530;
+      --line: #2a3340; --text: #e6ebf2; --muted: #8b98a9;
+      --accent: #4f9cf9; --good: #37d67a; --bad: #ff5c5c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    header {
+      padding: 24px 28px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    h1 { font-size: 20px; margin: 0; }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 28px; }
+    .row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 12px; padding: 18px 20px; margin-bottom: 20px;
+    }
+    .card h2 { font-size: 15px; margin: 0 0 14px; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+    .badges { display: flex; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      background: var(--card2); border: 1px solid var(--line); border-radius: 10px;
+      padding: 10px 14px; min-width: 140px;
+    }
+    .badge .name { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .badge .num { font-size: 18px; font-weight: 600; margin-top: 2px; }
+    .badge.on { border-color: var(--good); }
+    .badge.off { opacity: .5; }
+    .badge.off .num { color: var(--bad); }
+    .btn {
+      background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+      padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn:disabled { opacity: .5; cursor: wait; }
+    .btn.secondary { background: var(--card2); color: var(--text); border: 1px solid var(--line); }
+    .btn.danger { background: var(--bad); }
+    .post {
+      border: 1px solid var(--line); border-radius: 10px; background: var(--card2);
+      padding: 14px 16px; margin-bottom: 12px;
+    }
+    .post .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .post .meta a { color: var(--accent); text-decoration: none; }
+    .post .text { font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .post .pic { margin-top: 10px; }
+    .post .pic img { max-width: 100%; border-radius: 8px; border: 1px solid var(--line); }
+    .chip {
+      display: inline-block; background: #243246; color: var(--accent);
+      border-radius: 999px; padding: 2px 10px; font-size: 12px; margin-right: 6px;
+    }
+    ul.hist { list-style: none; margin: 0; padding: 0; }
+    ul.hist li { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+    ul.hist li:last-child { border-bottom: 0; }
+    .hist .t { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+    .log {
+      background: #0a0d12; border: 1px solid var(--line); border-radius: 10px;
+      padding: 12px 14px; font-family: ui-monospace, Consolas, monospace; font-size: 12px;
+      white-space: pre-wrap; color: #b8c4d4; max-height: 300px; overflow: auto; display: none;
+    }
+    .spinner { display: none; color: var(--muted); font-size: 13px; padding: 8px 0; }
+    .note { font-size: 12px; color: var(--muted); }
+    textarea {
+      width: 100%; background: var(--card2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 8px; padding: 10px; font-family: inherit; font-size: 13px; min-height: 60px; resize: vertical;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>{{ brand.name }}</h1>
+    <p>{{ brand.tagline }} &middot; {{ brand.audience }}</p>
+  </div>
+  <div class="badges">
+    <div class="badge"><div class="name">Last run</div><div class="num" style="font-size:13px;">{{ last_run or "never" }}</div></div>
+    <button class="btn secondary" onclick="loadPreview()">Preview next posts</button>
+    <button class="btn" onclick="postNow(this)">Post now (2)</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="row">
+    <div class="card" style="flex:1; min-width:280px;">
+      <h2>Platform budgets</h2>
+      <div class="badges">
+        {% for b in budgets %}
+        <div class="badge {{ 'on' if b.enabled else 'off' }}">
+          <div class="name">{{ b.name }}{{ '' if b.enabled else ' (off)' }}</div>
+          <div class="num">M {{ b.month }} &middot; D {{ b.day }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card" style="flex:1; min-width:280px;">
+      <h2>Ghostwriter brief (optional)</h2>
+      <form onsubmit="saveNote(event)">
+        <textarea name="note" id="note" placeholder="Optional first-hand insight for today&rsquo;s posts. Leave empty to skip.">{{ ghostwriter }}</textarea>
+        <div style="margin-top:10px;"><button class="btn secondary" type="submit">Save brief</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Next posts preview</h2>
+    <div id="spinner" class="spinner">Generating with ghostwriter&hellip; this takes ~10-30s.</div>
+    <div id="preview"></div>
+    <p class="note" id="previewNote"></p>
+  </div>
+
+  <div class="card">
+    <h2>Post now result</h2>
+    <div id="postResult"></div>
+    <div class="log" id="postLog"></div>
+  </div>
+
+  <div class="card">
+    <h2>Recent posts</h2>
+    {% if history %}
+    <ul class="hist">
+      {% for h in history %}
+      <li>
+        <div class="t"><span class="chip">{{ h.platform }}</span>{{ h.posted_at[:16] }} &middot; {{ h.source }}</div>
+        {{ h.text }}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="note">No posts yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  function esc(s) {
+    const d = document.createElement('div');
+    d.textContent = s == null ? '' : s;
+    return d.innerHTML;
+  }
+
+  async function loadPreview() {
+    const box = document.getElementById('preview');
+    const note = document.getElementById('previewNote');
+    const sp = document.getElementById('spinner');
+    sp.style.display = 'block';
+    note.textContent = '';
+    box.innerHTML = '';
+    try {
+      const r = await fetch('/preview');
+      const items = await r.json();
+      sp.style.display = 'none';
+      if (!items.length) {
+        box.innerHTML = '<p class="note">No posts could be prepared right now. Sources may be unavailable or state is empty.</p>';
+        return;
+      }
+      box.innerHTML = items.map(it => `
+        <div class="post">
+          <div class="meta">
+            <span class="chip">${esc(it.topic)}</span>
+            ${it.topic_tag ? '<span class="chip">' + esc(it.topic_tag) + '</span>' : ''}
+            <span>${esc(it.source)}</span>
+            <a href="${esc(it.url)}" target="_blank" rel="noopener">source</a>
+          </div>
+          ${(it.thread && it.thread.length ? it.thread : [it.text]).map((t, i) =>
+            `<div class="text" style="${i ? 'margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);'}"><b>${it.thread && it.thread.length > 1 ? 'Part ' + (i+1) + ' · ' : ''}</b>${esc(t)}</div>`).join('')}
+          ${it.citation ? '<div class="note" style="margin-top:8px;">Citation: ' + esc(it.citation) + '</div>' : ''}
+          <div class="pic"><img src="${esc(it.media)}" alt="card"></div>
+        </div>`).join('');
+    } catch (e) {
+      sp.style.display = 'none';
+      box.innerHTML = '<p class="note">Preview failed: ' + esc(e) + '</p>';
+    }
+  }
+
+  async function postNow(btn) {
+    btn.disabled = true;
+    btn.textContent = 'Posting…';
+    const box = document.getElementById('postResult');
+    const log = document.getElementById('postLog');
+    box.innerHTML = '';
+    log.style.display = 'block';
+    log.textContent = 'Running pipeline…';
+    try {
+      const r = await fetch('/post-now', { method: 'POST' });
+      const d = await r.json();
+      log.textContent = JSON.stringify({ summary: d.summary, results: d.results, notices: d.notices }, null, 2);
+      box.innerHTML = d.results.map(x => `<div class="post"><b>${esc(x)}</b></div>`).join('')
+        + (d.notices && d.notices.length ? d.notices.map(n => `<p class="note">${esc(n)}</p>`).join('') : '');
+    } catch (e) {
+      log.textContent = 'Error: ' + e;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Post now (2)';
+    }
+  }
+
+  async function saveNote(ev) {
+    ev.preventDefault();
+    const note = document.getElementById('note').value;
+    await fetch('/save-note', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ note })
+    });
+    alert('Brief saved.');
+  }
+</script>
+</body>
+</html>

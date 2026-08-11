@@ -14,6 +14,7 @@ class State:
         self.data.setdefault("seen", [])
         self.data.setdefault("budgets", {})
         self.data.setdefault("meta", {})
+        self.data.setdefault("history", [])
 
     def save(self):
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
@@ -48,3 +49,16 @@ class State:
         b["month_count"] += 1
         b["day_count"] += 1
         self.data["meta"]["last_run"] = datetime.now().isoformat()
+
+    def record_history(self, platform, text, source, url):
+        self.data["history"].insert(
+            0,
+            {
+                "platform": platform,
+                "text": text[:400],
+                "source": source,
+                "url": url,
+                "posted_at": datetime.now().isoformat(),
+            },
+        )
+        self.data["history"] = self.data["history"][:100]
