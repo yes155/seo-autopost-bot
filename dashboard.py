@@ -1,4 +1,6 @@
 import sys
+import threading
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -18,7 +20,9 @@ from app.state import State
 
 app = Flask(__name__)
 CONFIG = ROOT / "config" / "config.yaml"
-STATE_FILE = "state/state.json"
+
+_JOBS = {}
+_JOBS_LOCK = threading.Lock()
 
 
 def _state():
@@ -28,6 +32,53 @@ def _state():
 
 def _config():
     return pipeline.load_config(CONFIG)
+
+
+def _start_job(kind):
+    job_id = uuid.uuid4().hex[:12]
+    with _JOBS_LOCK:
+        _JOBS[job_id] = {"kind": kind, "status": "running", "result": None, "error": None}
+
+    def _work():
+        try:
+            if kind == "preview":
+                planned = pipeline.prepare(CONFIG, count=2)
+                items = []
+                for p in planned:
+                    post = p["post"]
+                    topic = p["topic"] or {}
+                    items.append(
+                        {
+                            "title": p["item"].title,
+                            "source": p["item"].source,
+                            "url": p["item"].url,
+                            "topic": topic.get("label", "SEO"),
+                            "topic_tag": post.topic_tag,
+                            "citation": post.source_citation,
+                            "media": "/media/" + Path(p["media_path"]).name,
+                            "thread": post.thread,
+                            "text": post.text.get("bsky", ""),
+                        }
+                    )
+                result = items
+            elif kind == "post":
+                summary, results, notices = pipeline.run(CONFIG, dry_run=False, count=2)
+                result = {"summary": summary, "results": results, "notices": notices}
+            else:
+                result = None
+            with _JOBS_LOCK:
+                _JOBS[job_id]["status"] = "done"
+                _JOBS[job_id]["result"] = result
+        except Exception as exc:
+            import traceback
+
+            traceback.print_exc()
+            with _JOBS_LOCK:
+                _JOBS[job_id]["status"] = "error"
+                _JOBS[job_id]["error"] = str(exc)
+
+    threading.Thread(target=_work, daemon=True).start()
+    return job_id
 
 
 @app.route("/")
@@ -57,37 +108,29 @@ def index():
     )
 
 
-@app.route("/preview")
+@app.route("/preview", methods=["POST"])
 def preview():
-    planned = pipeline.prepare(CONFIG, count=2)
-    items = []
-    for p in planned:
-        post = p["post"]
-        topic = p["topic"] or {}
-        items.append(
-            {
-                "title": p["item"].title,
-                "source": p["item"].source,
-                "url": p["item"].url,
-                "topic": topic.get("label", "SEO"),
-                "topic_tag": post.topic_tag,
-                "citation": post.source_citation,
-                "media": "/media/" + Path(p["media_path"]).name,
-                "thread": post.thread,
-                "text": post.text.get("bsky", ""),
-            }
-        )
-    return jsonify(items)
+    job_id = _start_job("preview")
+    return jsonify({"job": job_id})
 
 
 @app.route("/post-now", methods=["POST"])
 def post_now():
-    summary, results, notices = pipeline.run(CONFIG, dry_run=False, count=2)
+    job_id = _start_job("post")
+    return jsonify({"job": job_id})
+
+
+@app.route("/job/<job_id>")
+def job(job_id):
+    with _JOBS_LOCK:
+        entry = _JOBS.get(job_id)
+    if entry is None:
+        return jsonify({"status": "gone"})
     return jsonify(
         {
-            "summary": summary,
-            "results": results,
-            "notices": notices,
+            "status": entry["status"],
+            "result": entry["result"],
+            "error": entry["error"],
         }
     )
 
@@ -106,4 +149,4 @@ def media(name):
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=8000, debug=False)
+    app.run(host="127.0.0.1", port=8000, debug=False, threaded=True)

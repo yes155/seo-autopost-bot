@@ -147,6 +147,38 @@
     return d.innerHTML;
   }
 
+  async function pollJob(job, interval, onDone) {
+    while (true) {
+      await new Promise(r => setTimeout(r, interval));
+      const r = await fetch('/job/' + job);
+      const d = await r.json();
+      if (d.status === 'done' || d.status === 'error' || d.status === 'gone') {
+        onDone(d);
+        return;
+      }
+    }
+  }
+
+  function renderPreview(box, items) {
+    if (!items.length) {
+      box.innerHTML = '<p class="note">No posts could be prepared right now. Sources may be unavailable or state is empty.</p>';
+      return;
+    }
+    box.innerHTML = items.map(it => `
+      <div class="post">
+        <div class="meta">
+          <span class="chip">${esc(it.topic)}</span>
+          ${it.topic_tag ? '<span class="chip">' + esc(it.topic_tag) + '</span>' : ''}
+          <span>${esc(it.source)}</span>
+          <a href="${esc(it.url)}" target="_blank" rel="noopener">source</a>
+        </div>
+        ${(it.thread && it.thread.length ? it.thread : [it.text]).map((t, i) =>
+          `<div class="text" style="${i ? 'margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);'}"><b>${it.thread && it.thread.length > 1 ? 'Part ' + (i+1) + ' · ' : ''}</b>${esc(t)}</div>`).join('')}
+        ${it.citation ? '<div class="note" style="margin-top:8px;">Citation: ' + esc(it.citation) + '</div>' : ''}
+        <div class="pic"><img src="${esc(it.media)}" alt="card"></div>
+      </div>`).join('');
+  }
+
   async function loadPreview() {
     const box = document.getElementById('preview');
     const note = document.getElementById('previewNote');
@@ -155,26 +187,16 @@
     note.textContent = '';
     box.innerHTML = '';
     try {
-      const r = await fetch('/preview');
-      const items = await r.json();
-      sp.style.display = 'none';
-      if (!items.length) {
-        box.innerHTML = '<p class="note">No posts could be prepared right now. Sources may be unavailable or state is empty.</p>';
-        return;
-      }
-      box.innerHTML = items.map(it => `
-        <div class="post">
-          <div class="meta">
-            <span class="chip">${esc(it.topic)}</span>
-            ${it.topic_tag ? '<span class="chip">' + esc(it.topic_tag) + '</span>' : ''}
-            <span>${esc(it.source)}</span>
-            <a href="${esc(it.url)}" target="_blank" rel="noopener">source</a>
-          </div>
-          ${(it.thread && it.thread.length ? it.thread : [it.text]).map((t, i) =>
-            `<div class="text" style="${i ? 'margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);'}"><b>${it.thread && it.thread.length > 1 ? 'Part ' + (i+1) + ' · ' : ''}</b>${esc(t)}</div>`).join('')}
-          ${it.citation ? '<div class="note" style="margin-top:8px;">Citation: ' + esc(it.citation) + '</div>' : ''}
-          <div class="pic"><img src="${esc(it.media)}" alt="card"></div>
-        </div>`).join('');
+      const r = await fetch('/preview', { method: 'POST' });
+      const { job } = await r.json();
+      pollJob(job, 3000, (d) => {
+        sp.style.display = 'none';
+        if (d.status === 'error' || d.status === 'gone') {
+          box.innerHTML = '<p class="note">Preview failed: ' + esc(d.error || 'unknown error') + '</p>';
+        } else {
+          renderPreview(box, d.result);
+        }
+      });
     } catch (e) {
       sp.style.display = 'none';
       box.innerHTML = '<p class="note">Preview failed: ' + esc(e) + '</p>';
@@ -191,15 +213,24 @@
     log.textContent = 'Running pipeline…';
     try {
       const r = await fetch('/post-now', { method: 'POST' });
-      const d = await r.json();
-      log.textContent = JSON.stringify({ summary: d.summary, results: d.results, notices: d.notices }, null, 2);
-      box.innerHTML = d.results.map(x => `<div class="post"><b>${esc(x)}</b></div>`).join('')
-        + (d.notices && d.notices.length ? d.notices.map(n => `<p class="note">${esc(n)}</p>`).join('') : '');
+      const { job } = await r.json();
+      pollJob(job, 3000, (d) => {
+        btn.disabled = false;
+        btn.textContent = 'Post now (2)';
+        if (d.status === 'error' || d.status === 'gone') {
+          log.textContent = 'Error: ' + (d.error || 'unknown error');
+          box.innerHTML = '<p class="note">Posting failed. See log below.</p>';
+          return;
+        }
+        const dd = d.result;
+        log.textContent = JSON.stringify({ summary: dd.summary, results: dd.results, notices: dd.notices }, null, 2);
+        box.innerHTML = dd.results.map(x => `<div class="post"><b>${esc(x)}</b></div>`).join('')
+          + (dd.notices && dd.notices.length ? dd.notices.map(n => `<p class="note">${esc(n)}</p>`).join('') : '');
+      });
     } catch (e) {
-      log.textContent = 'Error: ' + e;
-    } finally {
       btn.disabled = false;
       btn.textContent = 'Post now (2)';
+      log.textContent = 'Error: ' + e;
     }
   }
 

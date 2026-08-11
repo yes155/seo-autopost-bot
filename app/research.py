@@ -1,4 +1,5 @@
 from calendar import timegm
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
@@ -10,6 +11,7 @@ from app.models import SourceItem
 USER_AGENT = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:124.0) Gecko/20100101 Firefox/124.0"
 }
+_FETCH_TIMEOUT = 10
 
 
 def _entries_to_items(feed, label, tags, max_items):
@@ -39,20 +41,16 @@ def _entries_to_items(feed, label, tags, max_items):
 
 def _fetch(url):
     try:
-        resp = requests.get(url, headers=USER_AGENT, timeout=15)
+        resp = requests.get(url, headers=USER_AGENT, timeout=_FETCH_TIMEOUT)
         resp.raise_for_status()
         return feedparser.parse(resp.content)
     except requests.RequestException:
         return feedparser.FeedParserDict()
 
 
-def _google_news(query, max_items):
-    url = (
-        "https://news.google.com/rss/search?"
-        + quote(query, safe="")
-        + "&hl=en-US&gl=US&ceid=US:en"
-    )
-    return _entries_to_items(_fetch(url), f"Google News: {query}", [], max_items)
+def _fetch_many(urls):
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        return list(pool.map(_fetch, urls))
 
 
 def _topic_query(topic):
@@ -64,23 +62,29 @@ def fetch_all(config, state, topics):
     cfg = config.get("research", {})
     items = []
     max_per = cfg.get("max_items_per_source", 25)
+
+    feed_urls = []
     if cfg.get("google_news", {}).get("enabled", True):
         for topic in topics:
-            items.extend(_google_news(_topic_query(topic), max_per))
+            url = (
+                "https://news.google.com/rss/search?"
+                + quote(_topic_query(topic), safe="")
+                + "&hl=en-US&gl=US&ceid=US:en"
+            )
+            feed_urls.append(("google_news", url, f"Google News: {_topic_query(topic)}"))
     for feed_cfg in cfg.get("feeds", []):
-        feed = _fetch(feed_cfg["url"])
-        items.extend(
-            _entries_to_items(
-                feed, feed_cfg.get("label", feed_cfg["url"]), [], max_per
-            )
-        )
+        feed_urls.append(("feed", feed_cfg["url"], feed_cfg.get("label", feed_cfg["url"])))
     for feed_cfg in cfg.get("x_feeds", []):
-        feed = _fetch(feed_cfg["url"])
-        items.extend(
-            _entries_to_items(
-                feed, feed_cfg.get("label", feed_cfg["url"]), ["x_source"], max_per
-            )
-        )
+        feed_urls.append(("x_feed", feed_cfg["url"], feed_cfg.get("label", feed_cfg["url"])))
+
+    feeds = _fetch_many([u for _, u, _ in feed_urls])
+    for (kind, url, label), feed in zip(feed_urls, feeds):
+        if kind == "x_feed":
+            tags = ["x_source"]
+        else:
+            tags = []
+        items.extend(_entries_to_items(feed, label, tags, max_per))
+
     if cfg.get("reddit", {}).get("enabled"):
         for sub in cfg.get("reddit", {}).get("subreddits", []):
             feed = _fetch(f"https://www.reddit.com/r/{sub}/.rss")
