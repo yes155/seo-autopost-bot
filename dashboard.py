@@ -81,6 +81,12 @@ def _start_job(kind):
     return job_id
 
 
+@app.after_request
+def _no_cache(response):
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return response
+
+
 @app.route("/")
 def index():
     cfg = _config()

@@ -164,19 +164,25 @@
       box.innerHTML = '<p class="note">No posts could be prepared right now. Sources may be unavailable or state is empty.</p>';
       return;
     }
-    box.innerHTML = items.map(it => `
-      <div class="post">
-        <div class="meta">
-          <span class="chip">${esc(it.topic)}</span>
-          ${it.topic_tag ? '<span class="chip">' + esc(it.topic_tag) + '</span>' : ''}
-          <span>${esc(it.source)}</span>
-          <a href="${esc(it.url)}" target="_blank" rel="noopener">source</a>
-        </div>
-        ${(it.thread && it.thread.length ? it.thread : [it.text]).map((t, i) =>
-          `<div class="text" style="${i ? 'margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);'}"><b>${it.thread && it.thread.length > 1 ? 'Part ' + (i+1) + ' · ' : ''}</b>${esc(t)}</div>`).join('')}
-        ${it.citation ? '<div class="note" style="margin-top:8px;">Citation: ' + esc(it.citation) + '</div>' : ''}
-        <div class="pic"><img src="${esc(it.media)}" alt="card"></div>
-      </div>`).join('');
+    const html = items.map(function (it) {
+      let parts = (it.thread && it.thread.length ? it.thread : [it.text]);
+      let postHtml = parts.map(function (t, i) {
+        let label = (parts.length > 1) ? '<b>Part ' + (i + 1) + ' \u00b7 </b>' : '';
+        let divider = (i > 0) ? ' style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);"' : '';
+        return '<div class="text"' + divider + '>' + label + esc(t) + '</div>';
+      }).join('');
+      let citation = it.citation ? '<div class="note" style="margin-top:8px;">Citation: ' + esc(it.citation) + '</div>' : '';
+      return '<div class="post">' +
+        '<div class="meta">' +
+        '<span class="chip">' + esc(it.topic) + '</span>' +
+        (it.topic_tag ? '<span class="chip">' + esc(it.topic_tag) + '</span>' : '') +
+        '<span>' + esc(it.source) + '</span>' +
+        '<a href="' + esc(it.url) + '" target="_blank" rel="noopener">source</a>' +
+        '</div>' + postHtml + citation +
+        '<div class="pic"><img src="' + esc(it.media) + '" alt="card"></div>' +
+        '</div>';
+    }).join('');
+    box.innerHTML = html;
   }
 
   async function loadPreview() {
