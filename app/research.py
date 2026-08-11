@@ -74,6 +74,13 @@ def fetch_all(config, state, topics):
                 feed, feed_cfg.get("label", feed_cfg["url"]), [], max_per
             )
         )
+    for feed_cfg in cfg.get("x_feeds", []):
+        feed = _fetch(feed_cfg["url"])
+        items.extend(
+            _entries_to_items(
+                feed, feed_cfg.get("label", feed_cfg["url"]), ["x_source"], max_per
+            )
+        )
     if cfg.get("reddit", {}).get("enabled"):
         for sub in cfg.get("reddit", {}).get("subreddits", []):
             feed = _fetch(f"https://www.reddit.com/r/{sub}/.rss")
