@@ -17,6 +17,9 @@ env:
   OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
   OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
 
+permissions:
+  contents: write
+
 jobs:
   autopost:
     runs-on: ubuntu-latest

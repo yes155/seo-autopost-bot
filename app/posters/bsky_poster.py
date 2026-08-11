@@ -22,10 +22,14 @@ class BskyPoster(Poster):
         client = Client()
         client.login(handle, password)
         if post.media_path and os.path.exists(post.media_path):
-            content_type = "image/png" if post.media_path.lower().endswith(".png") else "image/jpeg"
+            from atproto import models
+
             with open(post.media_path, "rb") as f:
-                blob = client.upload_blob(f.read(), content_type=content_type)
-            client.send_post(text=text, image_blobs=[blob.blob])
+                blob = client.upload_blob(f.read())
+            embed = models.AppBskyEmbedImages.Main(
+                images=[models.AppBskyEmbedImages.Image(alt=text[:200], image=blob.blob)]
+            )
+            client.send_post(text=text, embed=embed)
         else:
             client.send_post(text=text)
         print(f"[bsky] posted: {text[:60]}...")
