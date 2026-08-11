@@ -7,7 +7,9 @@
     "https://www.reddit.com/r/SEO/comments/1vkut0u/shopify_says_ai_search_is_driving_more_traffic/",
     "https://www.reddit.com/r/SEO/comments/1vk6xyv/good_news_for_seo_content_writers_compulsory_ai/",
     "https://www.reddit.com/r/SEO/comments/1vkz8q3/help_improving_seo/",
-    "https://www.reddit.com/r/SEO/comments/1vkk610/question_about_small_business_seo/"
+    "https://www.reddit.com/r/SEO/comments/1vkk610/question_about_small_business_seo/",
+    "https://www.reddit.com/r/SEO/comments/1vktwcq/google_business_profiles_disallows_repeated/",
+    "https://www.searchenginejournal.com/youtube-updates-partner-program-terms-shorts-payout-rules/585331/"
   ],
   "budgets": {
     "x": {
@@ -18,12 +20,12 @@
     },
     "bsky": {
       "month": "2026-08",
-      "month_count": 8,
+      "month_count": 10,
       "day": "2026-08-11",
-      "day_count": 8
+      "day_count": 10
     }
   },
   "meta": {
-    "last_run": "2026-08-11T12:10:39.193449"
+    "last_run": "2026-08-11T12:31:46.632125"
   }
 }
