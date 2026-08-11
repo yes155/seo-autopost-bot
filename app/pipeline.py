@@ -51,6 +51,8 @@ def run(config_path, dry_run=False, only=None, count=1):
     posters = build_posters(config)
     topics = config["topics"]
     prompt = ghostwriter.load_prompt(config["outputs"]["ghostwriter_prompt"])
+    user_template = ghostwriter.load_prompt(config["outputs"]["ghostwriter_user_prompt"])
+    practitioner_note = config["outputs"].get("practitioner_note", "")
 
     candidates = research.fetch_all(config, state, topics)
     results = []
@@ -61,7 +63,11 @@ def run(config_path, dry_run=False, only=None, count=1):
             break
 
         post, topic = content.build_post(item, config, index=selected)
-        ghost = ghostwriter.generate(item, prompt)
+        topic_category = topic.get("category", "") if topic else ""
+        ghost = ghostwriter.generate(
+            item, prompt, user_template,
+            topic_category=topic_category, practitioner_note=practitioner_note,
+        )
         if ghost is None:
             pass
         elif ghost.get("status") != "ready" or not ghost.get("thread"):

@@ -4,3 +4,4 @@ Pillow
 tweepy
 atproto
 PyYAML
+python-dotenv

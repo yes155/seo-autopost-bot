@@ -8,21 +8,27 @@ brand:
 topics:
   - name: semantic_seo
     label: "Semantic SEO"
+    category: "ai-visibility"
     keywords: ["semantic seo", "topical authority", "entity seo", "topic cluster", "entity-based"]
   - name: geo
     label: "GEO (Generative Engine Optimization)"
+    category: "geo"
     keywords: ["geo optimization", "generative engine optimization", "featured in ai answers", "llm visibility", "ai search visibility"]
   - name: aiseo
     label: "AI SEO"
+    category: "ai-seo"
     keywords: ["ai seo", "chatgpt seo", "ai overviews", "ai search", "seo automation"]
   - name: technical_seo
     label: "Technical SEO"
+    category: "technical-seo"
     keywords: ["technical seo", "core web vitals", "crawl budget", "structured data", "schema markup", "log file analysis"]
   - name: local_seo
     label: "Local SEO"
+    category: "local-seo"
     keywords: ["local seo", "local pack", "google business profile", "near me seo", "local citations"]
   - name: general_seo
     label: "SEO"
+    category: "ai-seo"
     keywords: ["seo", "search engine optimization", "google ranking", "backlinks", "link building", "content strategy"]
 
 research:
@@ -95,3 +101,5 @@ outputs:
   media_dir: "out/media"
   state_file: "state/state.json"
   ghostwriter_prompt: "config/ghostwriter.md"
+  ghostwriter_user_prompt: "config/ghostwriter_user.md"
+  practitioner_note: ""

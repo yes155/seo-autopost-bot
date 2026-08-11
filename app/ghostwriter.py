@@ -1,6 +1,7 @@
 import json
 import os
 import re
+from datetime import datetime, timezone
 
 import requests
 
@@ -25,6 +26,17 @@ def build_source_material(item):
     return "\n".join(parts)
 
 
+def build_user_message(user_template, item, topic_category="", practitioner_note=""):
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    note = (practitioner_note or "").strip()
+    return (
+        user_template.replace("{{topic_category}}", topic_category or "")
+        .replace("{{today_date}}", today)
+        .replace("{{practitioner_note}}", note)
+        .replace("{{source_material}}", build_source_material(item))
+    )
+
+
 def _extract_json(text):
     text = text.strip()
     if text.startswith("```"):
@@ -45,12 +57,16 @@ def _endpoint():
     return base.rstrip("/") + "/chat/completions"
 
 
-def generate(item, prompt_template):
+def generate(item, system_template, user_template, topic_category="", practitioner_note=""):
     api_key = os.getenv("OPENAI_API_KEY")
     if not api_key:
         return None
-    source_material = build_source_material(item)
-    system = prompt_template.replace("{{source_material}}", source_material)
+    system = system_template.replace("{{source_material}}", build_source_material(item))
+    user = build_user_message(
+        user_template, item, topic_category=topic_category, practitioner_note=practitioner_note
+    )
+    print(f"[ghostwriter] source: {item.title} | {item.source} | {item.url}")
+    print(f"[ghostwriter] SOURCE_MATERIAL:\n{build_source_material(item)}")
     try:
         resp = requests.post(
             _endpoint(),
@@ -62,13 +78,7 @@ def generate(item, prompt_template):
                 "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
                 "messages": [
                     {"role": "system", "content": system},
-                    {
-                        "role": "user",
-                        "content": (
-                            "Write the post(s) for the SOURCE_MATERIAL above. "
-                            "Return only the JSON object."
-                        ),
-                    },
+                    {"role": "user", "content": user},
                 ],
                 "temperature": 0.6,
             },
@@ -77,7 +87,13 @@ def generate(item, prompt_template):
         resp.raise_for_status()
         data = resp.json()
         content = data["choices"][0]["message"]["content"]
-        return _extract_json(content)
+        parsed = _extract_json(content)
+        if isinstance(parsed, dict):
+            print(f"[ghostwriter] generated ({len(parsed.get('thread', []))} parts, "
+                  f"status={parsed.get('status')}):")
+            for i, part in enumerate(parsed.get("thread", []), 1):
+                print(f"[ghostwriter]   part {i}: {part}")
+        return parsed
     except (requests.RequestException, KeyError, json.JSONDecodeError, IndexError):
         return None
 

@@ -43,6 +43,16 @@ open with the claim or the number itself.
 These are structural references, not people to impersonate. Never write "as Rand
 Fishkin says" or similar — borrow the shape of the argument, not the identity.
 
+## Practitioner reference — borrow structure, never identity
+
+| Practitioner | Borrow this structure | Never do |
+|---|---|---|
+| Rand Fishkin (SparkToro) | Contrarian claim first, one hard number, practical payoff | Don't write "per SparkToro" unless it's the actual source |
+| Kevin Indig | "I looked at N examples" mini-case-study framing | Don't fabricate the N |
+| Glenn Gabe | "Keep seeing this across sites" recurring-pattern framing | Don't claim volume you haven't observed |
+| Lily Ray | No-hedge technical/algorithmic precision | Don't guess at algorithm mechanics not in source |
+| Koray Tu\u011ferber G\u00fcb\u00fcr | EAV/entity framing, named mechanisms | Don't use jargon decoratively where it doesn't fit |
+
 ## Banned patterns (rewrite on sight)
 
 - "In today's digital landscape" / "the ever-evolving world of SEO"
@@ -71,5 +81,6 @@ Constraints: X = 280 chars/post, Bluesky = 300 chars/post. Threads: max 5 posts,
 single-item array for a standalone post. Plain text only — no markdown symbols
 (asterisks, hashes), since neither platform renders them.
 
-SOURCE_MATERIAL:
-{{source_material}}
+The SOURCE_MATERIAL for this run is provided in the user message below. Use only
+data points from it. The practitioner_note, when present, is a first-hand
+observation you may rely on; ignore it entirely when it is empty or absent.
