@@ -52,6 +52,10 @@
     .post .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; display: flex; gap: 10px; flex-wrap: wrap; }
     .post .meta a { color: var(--accent); text-decoration: none; }
     .post .text { font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .post .text.prewrap { white-space: pre-wrap; }
+    .pblock { margin: 10px 0; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+    .pblock .plabel { font-size: 12px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+    .pblock .copy { margin-top: 8px; padding: 6px 12px; font-size: 12px; }
     .post .pic { margin-top: 10px; }
     .post .pic img { max-width: 100%; border-radius: 8px; border: 1px solid var(--line); }
     .chip {
@@ -165,24 +169,61 @@
       return;
     }
     const html = items.map(function (it) {
-      let parts = (it.thread && it.thread.length ? it.thread : [it.text]);
-      let postHtml = parts.map(function (t, i) {
-        let label = (parts.length > 1) ? '<b>Part ' + (i + 1) + ' \u00b7 </b>' : '';
-        let divider = (i > 0) ? ' style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);"' : '';
-        return '<div class="text"' + divider + '>' + label + esc(t) + '</div>';
-      }).join('');
-      let citation = it.citation ? '<div class="note" style="margin-top:8px;">Citation: ' + esc(it.citation) + '</div>' : '';
+      let body = '';
+      if (it.bsky_thread && it.bsky_thread.length) {
+        body += '<div class="pblock"><div class="plabel">Bluesky <span class="note">(auto-posted)</span></div>' +
+          renderTexts(it.bsky_thread) + copyBtn(it.bsky_thread.join('\n\n')) + '</div>';
+      }
+      if (it.x_thread && it.x_thread.length) {
+        body += '<div class="pblock"><div class="plabel">X / Twitter <span class="note">(copy &amp; paste)</span></div>' +
+          renderTexts(it.x_thread) + copyBtn(it.x_thread.join('\n\n')) + '</div>';
+      }
+      if (it.linkedin) {
+        body += '<div class="pblock"><div class="plabel">LinkedIn <span class="note">(copy &amp; paste)</span></div>' +
+          '<div class="text prewrap">' + esc(it.linkedin) + '</div>' + copyBtn(it.linkedin) + '</div>';
+      }
+      if (it.facebook) {
+        body += '<div class="pblock"><div class="plabel">Facebook <span class="note">(copy &amp; paste)</span></div>' +
+          '<div class="text prewrap">' + esc(it.facebook) + '</div>' + copyBtn(it.facebook) + '</div>';
+      }
+      if (it.instagram) {
+        body += '<div class="pblock"><div class="plabel">Instagram <span class="note">(copy &amp; paste)</span></div>' +
+          '<div class="text prewrap">' + esc(it.instagram) + '</div>' + copyBtn(it.instagram) + '</div>';
+      }
       return '<div class="post">' +
         '<div class="meta">' +
         '<span class="chip">' + esc(it.topic) + '</span>' +
         (it.topic_tag ? '<span class="chip">' + esc(it.topic_tag) + '</span>' : '') +
         '<span>' + esc(it.source) + '</span>' +
         '<a href="' + esc(it.url) + '" target="_blank" rel="noopener">source</a>' +
-        '</div>' + postHtml + citation +
+        '</div>' + body +
+        (it.citation ? '<div class="note" style="margin-top:8px;">Citation: ' + esc(it.citation) + '</div>' : '') +
         '<div class="pic"><img src="' + esc(it.media) + '" alt="card"></div>' +
         '</div>';
     }).join('');
     box.innerHTML = html;
+  }
+
+  function renderTexts(texts) {
+    return texts.map(function (t, i) {
+      let label = (texts.length > 1) ? '<b>Part ' + (i + 1) + ' \u00b7 </b>' : '';
+      return '<div class="text">' + label + esc(t) + '</div>';
+    }).join('');
+  }
+
+  function copyBtn(text) {
+    return '<button class="btn secondary copy" onclick="copyText(this, \'' + btoa(unescape(encodeURIComponent(text))) + '\')">Copy</button>';
+  }
+
+  async function copyText(btn, b64) {
+    const text = decodeURIComponent(escape(atob(b64)));
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = 'Copied!';
+    } catch (e) {
+      btn.textContent = 'Copy failed';
+    }
+    setTimeout(function () { btn.textContent = 'Copy'; }, 2000);
   }
 
   async function loadPreview() {

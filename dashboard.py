@@ -56,8 +56,11 @@ def _start_job(kind):
                             "topic_tag": post.topic_tag,
                             "citation": post.source_citation,
                             "media": "/media/" + Path(p["media_path"]).name,
-                            "thread": post.thread,
-                            "text": post.text.get("bsky", ""),
+                            "x_thread": post.thread,
+                            "bsky_thread": post.bsky_thread,
+                            "linkedin": post.longform.get("linkedin", ""),
+                            "facebook": post.longform.get("facebook", ""),
+                            "instagram": post.longform.get("instagram", ""),
                         }
                     )
                 result = items

@@ -70,16 +70,39 @@ Fishkin says" or similar — borrow the shape of the argument, not the identity.
 Return only this JSON, nothing else:
 
 {
-  "platform": "x" | "bluesky",
   "topic_tag": "ai-seo" | "technical-seo" | "local-seo" | "ai-visibility" | "geo",
-  "thread": ["post 1 text", "post 2 text", "..."],
   "source_citation": "string or null",
-  "status": "ready" | "insufficient_data"
+  "status": "ready" | "insufficient_data",
+  "threads": {
+    "x": ["post 1", "post 2", "..."],
+    "bsky": ["post 1", "post 2", "..."],
+    "linkedin": "full long-form post",
+    "facebook": "medium-length post",
+    "instagram": "caption"
+  }
 }
 
-Constraints: X = 280 chars/post, Bluesky = 300 chars/post. Threads: max 5 posts,
-single-item array for a standalone post. Plain text only — no markdown symbols
-(asterisks, hashes), since neither platform renders them.
+## Per-platform format rules
+
+Each platform gets its OWN adaptation of the same idea, in that platform's native
+best format. Do not paste the same text everywhere.
+
+- x: 1-5 posts, each <= 280 chars. Punchy hook first post, expand with data, close
+  with a call to action (farrukh.top). Plain text, no markdown symbols. Max 1 real
+  hashtag (#SEO, #TechnicalSEO). This is a threaded post.
+- bsky: 1-3 posts, each <= 300 chars. Hook first, one data point, CTA to farrukh.top.
+  Clean plain text, no markdown. Zero or one real hashtag.
+- linkedin: 100-300 words, plain text with simple line breaks (paragraphs). Open
+  with a strong observation, bring in the source data, then a "here's what it means
+  for practitioners" takeaway, close with a soft CTA referencing farrukh.top. No
+  hashtag spam (2-3 max, real ones). Professional practitioner voice.
+- facebook: 40-100 words, conversational but still data-grounded. A hook, the key
+  fact from SOURCE_MATERIAL, a takeaway, and a CTA to farrukh.top. Plain text.
+- instagram: caption style, 1-3 short sentences + CTA + 3-5 real hashtags
+  (#SEO #GEO #AISearch). Emoji allowed sparingly. Single paragraph.
+
+All platforms: attribution rule 2 still applies (attribute the data source inline).
+Always include a call to action referencing farrukh.top in every platform's post(s).
 
 The SOURCE_MATERIAL for this run is provided in the user message below. Use only
 data points from it. The practitioner_note, when present, is a first-hand

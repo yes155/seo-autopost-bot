@@ -63,28 +63,34 @@ def render_card(title, brand, topic_label, out_path):
 
     font_label = _font(30, bold=True)
     font_title = _font(54, bold=True)
-    font_footer = _font(34, bold=True)
-    font_footer_muted = _font(30)
+    font_cta = _font(32, bold=True)
+    font_footer = _font(30)
 
     draw.rectangle([40, 40, 96, 76], fill=ACCENT)
     draw.text((116, 42), topic_label.upper(), font=font_label, fill=ACCENT)
 
     lines = _wrap(draw, title, font_title, WIDTH - 160)
-    max_title_lines = 4
+    max_title_lines = 3
     lines = lines[:max_title_lines]
-    y = 220
+    y = 180
     for line in lines:
         draw.text((80, y), line, font=font_title, fill=TEXT_COLOR)
         y += 76
 
-    footer_y = HEIGHT - 120
-    draw.line([(80, footer_y - 30), (WIDTH - 80, footer_y - 30)], fill=BG_BOTTOM)
+    website = brand.get("website", "farrukh.top").replace("https://", "").replace("http://", "").rstrip("/")
+    cta = brand.get("cta", "Follow for more insights")
+
+    cta_y = HEIGHT - 150
+    draw.line([(80, cta_y - 30), (WIDTH - 80, cta_y - 30)], fill=BG_BOTTOM)
+    cta_text = f"{cta} \u2192 {website}"
+    draw.text((80, cta_y), cta_text, font=font_cta, fill=ACCENT)
+
+    footer_y = HEIGHT - 84
     draw.text((80, footer_y), brand["name"], font=font_footer, fill=TEXT_COLOR)
     draw.text(
-        (WIDTH - 80 - draw.textlength(brand["x_handle"], font=font_footer_muted),
-         footer_y + 4),
+        (WIDTH - 80 - draw.textlength(brand["x_handle"], font=font_footer), footer_y),
         brand["x_handle"],
-        font=font_footer_muted,
+        font=font_footer,
         fill=MUTED,
     )
 

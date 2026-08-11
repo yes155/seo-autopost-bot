@@ -89,10 +89,21 @@ def generate(item, system_template, user_template, topic_category="", practition
         content = data["choices"][0]["message"]["content"]
         parsed = _extract_json(content)
         if isinstance(parsed, dict):
-            print(f"[ghostwriter] generated ({len(parsed.get('thread', []))} parts, "
+            threads = parsed.get("threads") or {}
+            total = sum(len(v) for v in threads.values() if isinstance(v, list)) + sum(
+                1 for v in threads.values() if isinstance(v, str) and v
+            )
+            print(f"[ghostwriter] generated ({total} platform pieces, "
                   f"status={parsed.get('status')}):")
-            for i, part in enumerate(parsed.get("thread", []), 1):
-                print(f"[ghostwriter]   part {i}: {part}")
+            for platform in ("x", "bsky", "linkedin", "facebook", "instagram"):
+                val = threads.get(platform)
+                if not val:
+                    continue
+                if isinstance(val, list):
+                    for i, part in enumerate(val, 1):
+                        print(f"[ghostwriter]   {platform} part {i}: {part}")
+                else:
+                    print(f"[ghostwriter]   {platform}: {val}")
         return parsed
     except (requests.RequestException, KeyError, json.JSONDecodeError, IndexError):
         return None

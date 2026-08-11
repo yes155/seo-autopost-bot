@@ -20,5 +20,7 @@ class Post:
     media_path: Optional[str] = None
     source_item: Optional[SourceItem] = None
     thread: list = field(default_factory=list)
+    bsky_thread: list = field(default_factory=list)
+    longform: dict = field(default_factory=dict)
     source_citation: Optional[str] = None
     topic_tag: Optional[str] = None

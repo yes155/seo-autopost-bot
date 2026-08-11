@@ -80,24 +80,35 @@ def prepare(config_path, count=1):
         )
         if ghost is None:
             pass
-        elif ghost.get("status") != "ready" or not ghost.get("thread"):
+        elif ghost.get("status") != "ready" or not ghost.get("threads"):
             state.mark_seen(item.url)
             continue
         else:
-            thread = [t.strip() for t in ghost["thread"] if t and t.strip()][:5]
-            if not thread:
+            threads = ghost.get("threads") or {}
+            x_thread = [t.strip() for t in threads.get("x", []) if t and t.strip()][:5]
+            bsky_thread = [t.strip() for t in threads.get("bsky", []) if t and t.strip()][:3]
+            if not x_thread:
                 state.mark_seen(item.url)
                 continue
             tag_topic = _topic_for_tag(ghost.get("topic_tag"), topics)
             if tag_topic:
                 topic = tag_topic
-            post.thread = thread
+            post.thread = x_thread
+            post.bsky_thread = bsky_thread or x_thread[:1]
             post.source_citation = ghost.get("source_citation")
             post.topic_tag = ghost.get("topic_tag")
-            link = item.url if any(item.url in t for t in thread) else None
-            post.text["x"] = _fit_thread_text(thread[0], 280, link)
-            post.text["bsky"] = _fit_thread_text(thread[0], 300, link)
-            post.text["linkedin"] = _fit_thread_text(thread[0], 2800, link)
+            for platform, limit in (("x", 280), ("bsky", 300), ("linkedin", 2800)):
+                pool = x_thread if platform == "x" else bsky_thread or x_thread[:1]
+                first = pool[0]
+                link = item.url if any(item.url in t for t in pool) else None
+                post.text[platform] = _fit_thread_text(first, limit, link)
+            post.longform = {
+                "linkedin": threads.get("linkedin", "").strip(),
+                "facebook": threads.get("facebook", "").strip(),
+                "instagram": threads.get("instagram", "").strip(),
+            }
+            post.text["facebook"] = post.longform["facebook"] or post.text["linkedin"]
+            post.text["instagram"] = post.longform["instagram"] or post.text["linkedin"]
 
         topic_name = topic["name"] if topic and topic.get("name") in TOPIC_PACK else "seo"
         media_path = _media_path(config, topic_name, item)

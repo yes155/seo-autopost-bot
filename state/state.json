@@ -12,8 +12,8 @@
     "https://www.searchenginejournal.com/youtube-updates-partner-program-terms-shorts-payout-rules/585331/",
     "https://nitter.net/Moz/status/2084676999692353666#m",
     "https://nitter.net/semrush/status/2085779279804018891#m",
-    "https://nitter.net/semrush/status/2085350954761662484#m",
-    "https://www.semrush.com/blog/local-keyword-research/"
+    "https://www.semrush.com/blog/local-keyword-research/",
+    "https://nitter.net/seroundtable/status/2085698097326289370#m"
   ],
   "budgets": {
     "x": {
@@ -30,22 +30,22 @@
     }
   },
   "meta": {
-    "last_run": "2026-08-11T15:27:43.658030"
+    "last_run": "2026-08-11T23:26:59.423637"
   },
   "history": [
     {
       "platform": "bsky",
-      "text": "Local SEO success starts with keyword research. Per Semrush Blog's 2026 guide, it's a 6-step process to improve visibility on Google Search, Maps, and AI answers.",
-      "source": "Semrush Blog",
-      "url": "https://www.semrush.com/blog/local-keyword-research/",
-      "posted_at": "2026-08-11T15:27:43.658044"
+      "text": "Wild Google ranking volatility spotted this week, per @seroundtable's August 7 report. No clear pattern, but a good reminder to keep a close eye on rankings.",
+      "source": "X @seroundtable",
+      "url": "https://nitter.net/seroundtable/status/2085698097326289370#m",
+      "posted_at": "2026-08-11T23:26:59.423660"
     },
     {
       "platform": "bsky",
-      "text": "Optimizing for AI search is crucial as customers' discovery habits evolve. Learn how to adapt your business: https://social.semrush.com/4q5DOFy",
-      "source": "X @semrush",
-      "url": "https://nitter.net/semrush/status/2085350954761662484#m",
-      "posted_at": "2026-08-11T15:27:42.525437"
+      "text": "Just published, Semrush Blog's guide to local SEO keyword research outlines a 6-step process for improving visibility on Google Search, Maps, and AI answers, highlighting the importance of understanding customer intent.",
+      "source": "Semrush Blog",
+      "url": "https://www.semrush.com/blog/local-keyword-research/",
+      "posted_at": "2026-08-11T23:26:54.853329"
     },
     {
       "platform": "bsky",

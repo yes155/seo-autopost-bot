@@ -7,7 +7,7 @@ class BskyPoster(Poster):
     name = "bsky"
 
     def post(self, post, dry_run=False):
-        texts = list(post.thread) if post.thread else [post.text.get("bsky", "")]
+        texts = list(post.bsky_thread) if post.bsky_thread else [post.text.get("bsky", "")]
         texts = [t.strip() for t in texts if t and t.strip()]
         if not texts:
             return False
