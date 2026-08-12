@@ -23,6 +23,52 @@ CONFIG = ROOT / "config" / "config.yaml"
 
 _JOBS = {}
 _JOBS_LOCK = threading.Lock()
+_DRAFTS = {}
+_DRAFTS_FILE = ROOT / "state" / "drafts.json"
+
+
+def _planned_to_item(p):
+    post = p["post"]
+    topic = p["topic"] or {}
+    return {
+        "id": str(uuid.uuid4())[:8],
+        "title": p["item"].title,
+        "source": p["item"].source,
+        "url": p["item"].url,
+        "topic": topic.get("label", "SEO"),
+        "topic_tag": post.topic_tag,
+        "citation": post.source_citation,
+        "media": "/media/" + Path(p["media_path"]).name,
+        "x_thread": post.thread,
+        "bsky_thread": post.bsky_thread,
+        "linkedin": post.longform.get("linkedin", ""),
+        "facebook": post.longform.get("facebook", ""),
+        "instagram": post.longform.get("instagram", ""),
+    }
+
+
+def _load_drafts():
+    if _DRAFTS:
+        return
+    try:
+        if _DRAFTS_FILE.exists():
+            import json
+
+            with _DRAFTS_FILE.open("r", encoding="utf-8") as f:
+                data = json.load(f)
+            _DRAFTS.update(data or {})
+    except Exception:
+        pass
+
+
+def _save_drafts():
+    import json
+
+    try:
+        with _DRAFTS_FILE.open("w", encoding="utf-8") as f:
+            json.dump(_DRAFTS, f, ensure_ascii=False, indent=2)
+    except Exception as exc:
+        print(f"[drafts] save failed: {exc}")
 
 
 def _state():
@@ -43,26 +89,11 @@ def _start_job(kind):
         try:
             if kind == "preview":
                 planned = pipeline.prepare(CONFIG, count=2)
-                items = []
-                for p in planned:
-                    post = p["post"]
-                    topic = p["topic"] or {}
-                    items.append(
-                        {
-                            "title": p["item"].title,
-                            "source": p["item"].source,
-                            "url": p["item"].url,
-                            "topic": topic.get("label", "SEO"),
-                            "topic_tag": post.topic_tag,
-                            "citation": post.source_citation,
-                            "media": "/media/" + Path(p["media_path"]).name,
-                            "x_thread": post.thread,
-                            "bsky_thread": post.bsky_thread,
-                            "linkedin": post.longform.get("linkedin", ""),
-                            "facebook": post.longform.get("facebook", ""),
-                            "instagram": post.longform.get("instagram", ""),
-                        }
-                    )
+                items = [_planned_to_item(p) for p in planned]
+                with _JOBS_LOCK:
+                    _DRAFTS.clear()
+                    _DRAFTS.update({f"draft_{i}": it for i, it in enumerate(items)})
+                _save_drafts()
                 result = items
             elif kind == "post":
                 summary, results, notices = pipeline.run(CONFIG, dry_run=False, count=2)
@@ -94,6 +125,7 @@ def _no_cache(response):
 def index():
     cfg = _config()
     st = _state()
+    _load_drafts()
     note_file = ROOT / "state" / "practitioner_note.txt"
     note = note_file.read_text(encoding="utf-8").strip() if note_file.exists() else ""
     budgets = []
@@ -102,6 +134,7 @@ def index():
         budgets.append(
             {
                 "name": platform["name"],
+                "mode": platform.get("mode", "manual"),
                 "enabled": platform.get("enabled", False),
                 "month": f"{b['month_count']}/{platform['monthly_cap']}",
                 "day": f"{b['day_count']}/{platform['daily_cap']}",
@@ -114,6 +147,40 @@ def index():
         history=st.data["history"][:20],
         last_run=st.data["meta"].get("last_run"),
         ghostwriter=note,
+        draft_count=len(_DRAFTS),
+    )
+
+
+@app.route("/platform/<name>")
+def platform(name):
+    cfg = _config()
+    st = _state()
+    _load_drafts()
+    platform_cfg = next((p for p in cfg["platforms"] if p["name"] == name), None)
+    if platform_cfg is None:
+        return "Unknown platform", 404
+    b = st.budget(name)
+    posts = []
+    for d in _DRAFTS.values():
+        body = None
+        if name == "x":
+            body = "\n\n".join(d.get("x_thread") or [])
+        elif name == "bsky":
+            body = "\n\n".join(d.get("bsky_thread") or [])
+        else:
+            body = (d.get(name) or "").strip()
+        if not body:
+            continue
+        post = dict(d)
+        post["body"] = body
+        posts.append(post)
+    return render_template(
+        "platform.html",
+        brand=cfg["brand"],
+        platform=name,
+        platform_cfg=platform_cfg,
+        budget=b,
+        posts=posts,
     )
 
 

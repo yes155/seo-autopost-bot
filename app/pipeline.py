@@ -143,6 +143,8 @@ def run(config_path, dry_run=False, only=None, count=1):
             name = platform["name"]
             if not platform.get("enabled"):
                 continue
+            if platform.get("mode") != "auto":
+                continue
             if only and name not in only:
                 continue
             poster = posters.get(name)

@@ -87,23 +87,26 @@
   </div>
   <div class="badges">
     <div class="badge"><div class="name">Last run</div><div class="num" style="font-size:13px;">{{ last_run or "never" }}</div></div>
-    <button class="btn secondary" onclick="loadPreview()">Preview next posts</button>
-    <button class="btn" onclick="postNow(this)">Post now (2)</button>
+    <button class="btn secondary" onclick="loadPreview()">Generate posts</button>
+    <button class="btn" onclick="postNow(this)">Post now (auto)</button>
   </div>
 </header>
 
 <div class="wrap">
   <div class="row">
     <div class="card" style="flex:1; min-width:280px;">
-      <h2>Platform budgets</h2>
+      <h2>Platforms &mdash; click a platform to see its posts</h2>
       <div class="badges">
         {% for b in budgets %}
-        <div class="badge {{ 'on' if b.enabled else 'off' }}">
-          <div class="name">{{ b.name }}{{ '' if b.enabled else ' (off)' }}</div>
-          <div class="num">M {{ b.month }} &middot; D {{ b.day }}</div>
-        </div>
+        <a href="/platform/{{ b.name }}" style="text-decoration:none; color:inherit;">
+          <div class="badge {{ 'on' if b.enabled else 'off' }}">
+            <div class="name">{{ b.name }} &middot; {{ 'auto' if b.mode == 'auto' else 'manual' }}</div>
+            <div class="num">M {{ b.month }} &middot; D {{ b.day }}</div>
+          </div>
+        </a>
         {% endfor %}
       </div>
+      <p class="note" style="margin-top:10px;">Auto = posted automatically &middot; Manual = copy &amp; paste from the platform page.</p>
     </div>
     <div class="card" style="flex:1; min-width:280px;">
       <h2>Ghostwriter brief (optional)</h2>
@@ -115,10 +118,11 @@
   </div>
 
   <div class="card">
-    <h2>Next posts preview</h2>
+    <h2>Generated posts</h2>
     <div id="spinner" class="spinner">Generating with ghostwriter&hellip; this takes ~10-30s.</div>
     <div id="preview"></div>
     <p class="note" id="previewNote"></p>
+    <p class="note" style="margin-top:10px;">Posts are also saved as drafts. Click any platform badge above to open its ready-to-copy page.</p>
   </div>
 
   <div class="card">
@@ -252,8 +256,7 @@
 
   async function postNow(btn) {
     btn.disabled = true;
-    btn.textContent = 'Posting…';
-    const box = document.getElementById('postResult');
+    btn.textContent = 'Posting…';    const box = document.getElementById('postResult');
     const log = document.getElementById('postLog');
     box.innerHTML = '';
     log.style.display = 'block';
@@ -263,7 +266,7 @@
       const { job } = await r.json();
       pollJob(job, 3000, (d) => {
         btn.disabled = false;
-        btn.textContent = 'Post now (2)';
+        btn.textContent = 'Post now (auto)';
         if (d.status === 'error' || d.status === 'gone') {
           log.textContent = 'Error: ' + (d.error || 'unknown error');
           box.innerHTML = '<p class="note">Posting failed. See log below.</p>';
@@ -276,7 +279,7 @@
       });
     } catch (e) {
       btn.disabled = false;
-      btn.textContent = 'Post now (2)';
+      btn.textContent = 'Post now (auto)';
       log.textContent = 'Error: ' + e;
     }
   }

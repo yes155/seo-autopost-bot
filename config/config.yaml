@@ -130,22 +130,27 @@ templates:
 
 platforms:
   - name: x
+    mode: manual
     enabled: true
     monthly_cap: 499
     daily_cap: 16
   - name: bsky
+    mode: auto
     enabled: true
     monthly_cap: 1000
     daily_cap: 40
   - name: linkedin
+    mode: manual
     enabled: true
     monthly_cap: 500
     daily_cap: 20
   - name: facebook
+    mode: manual
     enabled: true
     monthly_cap: 500
     daily_cap: 20
   - name: instagram
+    mode: manual
     enabled: true
     monthly_cap: 500
     daily_cap: 20

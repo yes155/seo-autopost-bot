@@ -20,7 +20,9 @@
     "https://nitter.net/sengineland/status/2085411747154854387#m",
     "https://nitter.net/semrush/status/2087132693808980136#m",
     "https://nitter.net/semrush/status/2086893118226329998#m",
-    "https://nitter.net/mira_inam/status/2086844727681290316#m"
+    "https://nitter.net/mira_inam/status/2086844727681290316#m",
+    "https://nitter.net/semrush/status/2086744386260353082#m",
+    "https://nitter.net/KorayGubur/status/2086923772586500462#m"
   ],
   "budgets": {
     "x": {
@@ -31,15 +33,29 @@
     },
     "bsky": {
       "month": "2026-08",
-      "month_count": 18,
+      "month_count": 20,
       "day": "2026-08-12",
-      "day_count": 4
+      "day_count": 6
     }
   },
   "meta": {
-    "last_run": "2026-08-12T12:33:03.853216"
+    "last_run": "2026-08-12T13:26:56.987123"
   },
   "history": [
+    {
+      "platform": "bsky",
+      "text": "Improved organic visibility after migrating from WordPress to Next.js, supported by Virtual DOM and micro-semantics. @KorayGubur's case study coming soon. Check farrukh.top for technical SEO insights",
+      "source": "X @koraygubur",
+      "url": "https://nitter.net/KorayGubur/status/2086923772586500462#m",
+      "posted_at": "2026-08-12T13:26:56.987146"
+    },
+    {
+      "platform": "bsky",
+      "text": "AI visibility requires behind-the-scenes work. @semrush recommends monitoring brand mentions, keeping structured data up to date, and more. Get the full framework at farrukh.top",
+      "source": "X @semrush",
+      "url": "https://nitter.net/semrush/status/2086744386260353082#m",
+      "posted_at": "2026-08-12T13:26:52.899306"
+    },
     {
       "platform": "bsky",
       "text": "New Whiteboard Friday episode: Miracle Inameti-Archibong on optimizing for agentic commerce using Markdown, product feeds, structured data, and MCP. Learn more: farrukh.top",
