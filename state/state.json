@@ -18,26 +18,42 @@
     "https://nitter.net/sejournal/status/2086459987816075352#m",
     "https://nitter.net/sengineland/status/2087252750128025602#m",
     "https://nitter.net/sengineland/status/2085411747154854387#m",
-    "https://nitter.net/semrush/status/2087132693808980136#m"
+    "https://nitter.net/semrush/status/2087132693808980136#m",
+    "https://nitter.net/semrush/status/2086893118226329998#m",
+    "https://nitter.net/mira_inam/status/2086844727681290316#m"
   ],
   "budgets": {
     "x": {
       "month": "2026-08",
       "month_count": 0,
-      "day": "2026-08-11",
+      "day": "2026-08-12",
       "day_count": 0
     },
     "bsky": {
       "month": "2026-08",
-      "month_count": 16,
+      "month_count": 18,
       "day": "2026-08-12",
-      "day_count": 2
+      "day_count": 4
     }
   },
   "meta": {
-    "last_run": "2026-08-12T11:40:42.906525"
+    "last_run": "2026-08-12T12:33:03.853216"
   },
   "history": [
+    {
+      "platform": "bsky",
+      "text": "New Whiteboard Friday episode: Miracle Inameti-Archibong on optimizing for agentic commerce using Markdown, product feeds, structured data, and MCP. Learn more: farrukh.top",
+      "source": "X @moz",
+      "url": "https://nitter.net/mira_inam/status/2086844727681290316#m",
+      "posted_at": "2026-08-12T12:33:03.853239"
+    },
+    {
+      "platform": "bsky",
+      "text": "Semrush's 2026 post highlights how competitors can gain ground in AI search without changing Google rankings. Use their 4-question framework to track your brand and competitors: who gets mentioned, recommended, why they're winning, and where. Check farrukh.top for more",
+      "source": "X @semrush",
+      "url": "https://nitter.net/semrush/status/2086893118226329998#m",
+      "posted_at": "2026-08-12T12:32:56.215576"
+    },
     {
       "platform": "bsky",
       "text": "Content hubs go beyond SEO structure, helping search engines and AI systems see your expertise as a connected topic map. Learn more: https://social.semrush.com/4wUMBN5 and visit farrukh.top for AI visibility insights",

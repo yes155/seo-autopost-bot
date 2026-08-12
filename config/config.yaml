@@ -130,7 +130,7 @@ templates:
 
 platforms:
   - name: x
-    enabled: false
+    enabled: true
     monthly_cap: 499
     daily_cap: 16
   - name: bsky
@@ -138,15 +138,15 @@ platforms:
     monthly_cap: 1000
     daily_cap: 40
   - name: linkedin
-    enabled: false
+    enabled: true
     monthly_cap: 500
     daily_cap: 20
   - name: facebook
-    enabled: false
+    enabled: true
     monthly_cap: 500
     daily_cap: 20
   - name: instagram
-    enabled: false
+    enabled: true
     monthly_cap: 500
     daily_cap: 20
 
