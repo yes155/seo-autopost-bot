@@ -79,6 +79,11 @@
         <div class="pic"><img src="{{ it.media }}" alt="card"></div>
         {% endif %}
         {% if it.citation %}<div class="note" style="margin-top:8px;">Citation: {{ it.citation }}</div>{% endif %}
+        {% if it.comment and it.comment.get(platform) %}
+        <div class="note" style="margin-top:8px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 10px;">
+          <b>First comment (link):</b> <span style="color:var(--accent);">{{ it.comment.get(platform) }}</span>
+        </div>
+        {% endif %}
         <div class="copyrow">
           <button class="btn" onclick="copyText(this, '{{ platform }}', '{{ it.id }}')">Copy post</button>
           <span class="note" id="copied-{{ it.id }}"></span>

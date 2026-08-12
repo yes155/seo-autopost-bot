@@ -30,5 +30,19 @@ class FacebookPoster(Poster):
         if resp.status_code not in (200, 201):
             print(f"[facebook] error {resp.status_code}: {resp.text[:200]}")
             return False
+        post_id = resp.json().get("id")
         print(f"[facebook] posted: {text[:60]}...")
+
+        # Global Rule 2: link goes in the first comment (within ~60s).
+        comment_url = (post.comment or {}).get("facebook") or ""
+        if comment_url and post_id:
+            c_resp = requests.post(
+                f"https://graph.facebook.com/v21.0/{post_id}/comments",
+                data={"message": comment_url, "access_token": token},
+                timeout=30,
+            )
+            if c_resp.status_code not in (200, 201):
+                print(f"[facebook] comment failed {c_resp.status_code}: {c_resp.text[:200]}")
+            else:
+                print(f"[facebook] comment posted: {comment_url}")
         return True

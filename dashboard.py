@@ -44,6 +44,8 @@ def _planned_to_item(p):
         "linkedin": post.longform.get("linkedin", ""),
         "facebook": post.longform.get("facebook", ""),
         "instagram": post.longform.get("instagram", ""),
+        "comment": post.comment,
+        "matching_page": p.get("matching_page"),
     }
 
 

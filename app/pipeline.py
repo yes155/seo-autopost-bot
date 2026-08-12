@@ -1,12 +1,15 @@
 import hashlib
 import os
+import re
 from datetime import datetime
 
 import yaml
 
-from app import content, ghostwriter, media, research
+from app import content, ghostwriter, media, research, site
 from app.posters import build_posters
 from app.state import State
+
+URL_RE = re.compile(r"https?://\S+")
 
 TOPIC_PACK = ["semantic_seo", "geo", "aiseo", "technical_seo", "local_seo", "general_seo"]
 
@@ -45,6 +48,14 @@ def _fit_thread_text(text, limit, link):
     return content._fit(text, link, limit)
 
 
+def _strip_urls(text):
+    """Remove raw URLs from body text (Global Rule 2) and clean leftover punctuation."""
+    text = URL_RE.sub("", text or "")
+    text = re.sub(r"\s{2,}", " ", text)
+    text = re.sub(r"\s+([.,!?;:])", r"\1", text)
+    return text.strip()
+
+
 def _practitioner_note(config_path):
     note_file = os.path.join(os.path.dirname(os.path.dirname(config_path)), "state", "practitioner_note.txt")
     if os.path.exists(note_file):
@@ -54,6 +65,13 @@ def _practitioner_note(config_path):
             return note
     config = load_config(config_path)
     return config["outputs"].get("practitioner_note", "")
+
+
+def _cta_for(topic_name, matching_page, brand):
+    website = brand.get("website", "https://farrukh.top").replace("https://", "").replace("http://", "").rstrip("/")
+    if matching_page:
+        return f"Full breakdown \u2192 {matching_page.replace('https://', '').replace('http://', '')}"
+    return f"More like this \u2192 {website}"
 
 
 def prepare(config_path, count=1):
@@ -74,9 +92,12 @@ def prepare(config_path, count=1):
 
         post, topic = content.build_post(item, config, index=selected)
         topic_category = topic.get("category", "") if topic else ""
+        topic_name = topic["name"] if topic and topic.get("name") in TOPIC_PACK else "seo"
+        matching_page = site.page_for_topic(topic_name)
         ghost = ghostwriter.generate(
             item, prompt, user_template,
             topic_category=topic_category, practitioner_note=practitioner_note,
+            matching_page=matching_page,
         )
         if ghost is None:
             pass
@@ -107,13 +128,21 @@ def prepare(config_path, count=1):
                 "facebook": threads.get("facebook", "").strip(),
                 "instagram": threads.get("instagram", "").strip(),
             }
+            # Global Rule 2: no raw external link in FB/LinkedIn body — link goes in first comment.
+            post.longform["linkedin"] = _strip_urls(post.longform["linkedin"])
+            post.longform["facebook"] = _strip_urls(post.longform["facebook"])
             post.text["facebook"] = post.longform["facebook"] or post.text["linkedin"]
             post.text["instagram"] = post.longform["instagram"] or post.text["linkedin"]
+            comment_url = matching_page or config["brand"].get("website", "https://farrukh.top")
+            post.comment = {"linkedin": comment_url, "facebook": comment_url}
 
         topic_name = topic["name"] if topic and topic.get("name") in TOPIC_PACK else "seo"
         media_path = _media_path(config, topic_name, item)
+        cta = _cta_for(topic_name, matching_page, config["brand"])
+        handle = config["brand"].get("bsky_handle", "")
         post.media_path = media.render_card(
-            item.title, config["brand"], topic.get("label", "SEO"), media_path
+            item.title, config["brand"], topic.get("label", "SEO"), media_path,
+            cta=cta, handle=handle,
         )
 
         planned.append(
@@ -122,6 +151,7 @@ def prepare(config_path, count=1):
                 "item": item,
                 "topic": topic,
                 "media_path": media_path,
+                "matching_page": matching_page,
             }
         )
         selected += 1
@@ -163,6 +193,7 @@ def run(config_path, dry_run=False, only=None, count=1):
             if ok and not dry_run:
                 state.record_post(name)
                 state.record_history(name, post.text.get(name, ""), item.source, item.url)
+                state.record_hook(name, post.text.get(name, ""))
             results.append(f"{name}: {status}")
         state.mark_seen(item.url)
 

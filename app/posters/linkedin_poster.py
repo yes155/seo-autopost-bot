@@ -36,5 +36,22 @@ class LinkedinPoster(Poster):
         if resp.status_code not in (200, 201):
             print(f"[linkedin] error {resp.status_code}: {resp.text[:200]}")
             return False
+        post_urn = resp.headers.get("X-RestLi-Id") or resp.json().get("id")
         print(f"[linkedin] posted: {text[:60]}...")
+
+        # Global Rule 2: link goes in the first comment (within ~60s).
+        comment_url = (post.comment or {}).get("linkedin") or ""
+        if comment_url and post_urn:
+            if not post_urn.startswith("urn:li:"):
+                post_urn = f"urn:li:share:{post_urn}"
+            c_resp = requests.post(
+                f"https://api.linkedin.com/rest/socialActions/{post_urn}/comments",
+                headers=headers,
+                json={"object": actor, "message": comment_url},
+                timeout=30,
+            )
+            if c_resp.status_code not in (200, 201):
+                print(f"[linkedin] comment failed {c_resp.status_code}: {c_resp.text[:200]}")
+            else:
+                print(f"[linkedin] comment posted: {comment_url}")
         return True

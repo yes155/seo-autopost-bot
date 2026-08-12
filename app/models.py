@@ -24,3 +24,4 @@ class Post:
     longform: dict = field(default_factory=dict)
     source_citation: Optional[str] = None
     topic_tag: Optional[str] = None
+    comment: dict = field(default_factory=dict)

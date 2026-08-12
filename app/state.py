@@ -1,6 +1,6 @@
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 
 
 class State:
@@ -15,6 +15,7 @@ class State:
         self.data.setdefault("budgets", {})
         self.data.setdefault("meta", {})
         self.data.setdefault("history", [])
+        self.data.setdefault("hooks", [])
 
     def save(self):
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
@@ -62,3 +63,21 @@ class State:
             },
         )
         self.data["history"] = self.data["history"][:100]
+
+    def record_hook(self, platform, text):
+        if not text:
+            return
+        hook = " ".join(text.strip().split())[:90]
+        cutoff = (datetime.now() - timedelta(days=7)).isoformat()
+        self.data["hooks"] = [h for h in self.data["hooks"] if h.get("at", "") >= cutoff]
+        self.data["hooks"].append(
+            {"platform": platform, "hook": hook.lower(), "at": datetime.now().isoformat()}
+        )
+        self.data["hooks"] = self.data["hooks"][-200:]
+
+    def recent_hooks(self, platform=None):
+        cutoff = (datetime.now() - timedelta(days=7)).isoformat()
+        hooks = [h for h in self.data["hooks"] if h.get("at", "") >= cutoff]
+        if platform:
+            return [h["hook"] for h in hooks if h["platform"] == platform]
+        return [h["hook"] for h in hooks]

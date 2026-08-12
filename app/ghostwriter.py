@@ -26,12 +26,13 @@ def build_source_material(item):
     return "\n".join(parts)
 
 
-def build_user_message(user_template, item, topic_category="", practitioner_note=""):
+def build_user_message(user_template, item, topic_category="", practitioner_note="", matching_page=None):
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     note = (practitioner_note or "").strip()
     return (
         user_template.replace("{{topic_category}}", topic_category or "")
         .replace("{{today_date}}", today)
+        .replace("{{matching_page}}", matching_page or "null")
         .replace("{{practitioner_note}}", note)
         .replace("{{source_material}}", build_source_material(item))
     )
@@ -57,13 +58,14 @@ def _endpoint():
     return base.rstrip("/") + "/chat/completions"
 
 
-def generate(item, system_template, user_template, topic_category="", practitioner_note=""):
+def generate(item, system_template, user_template, topic_category="", practitioner_note="", matching_page=None):
     api_key = os.getenv("OPENAI_API_KEY")
     if not api_key:
         return None
     system = system_template.replace("{{source_material}}", build_source_material(item))
     user = build_user_message(
-        user_template, item, topic_category=topic_category, practitioner_note=practitioner_note
+        user_template, item, topic_category=topic_category, practitioner_note=practitioner_note,
+        matching_page=matching_page,
     )
     print(f"[ghostwriter] source: {item.title} | {item.source} | {item.url}")
     print(f"[ghostwriter] SOURCE_MATERIAL:\n{build_source_material(item)}")
@@ -105,7 +107,8 @@ def generate(item, system_template, user_template, topic_category="", practition
                 else:
                     print(f"[ghostwriter]   {platform}: {val}")
         return parsed
-    except (requests.RequestException, KeyError, json.JSONDecodeError, IndexError):
+    except Exception as exc:
+        print(f"[ghostwriter] API error: {type(exc).__name__}: {exc}")
         return None
 
 
