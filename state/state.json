@@ -24,7 +24,9 @@
     "https://nitter.net/semrush/status/2086744386260353082#m",
     "https://nitter.net/KorayGubur/status/2086923772586500462#m",
     "https://nitter.net/semrush/status/2085694215829262344#m",
-    "https://nitter.net/Marie_Haynes/status/2085017770098299172#m"
+    "https://nitter.net/Marie_Haynes/status/2085017770098299172#m",
+    "https://nitter.net/semrush/status/2087503115939348736#m",
+    "https://www.searchenginejournal.com/the-metric-most-seos-are-still-not-measuring-in-the-age-of-ai/584027/"
   ],
   "budgets": {
     "x": {
@@ -35,15 +37,29 @@
     },
     "bsky": {
       "month": "2026-08",
-      "month_count": 22,
+      "month_count": 24,
       "day": "2026-08-12",
-      "day_count": 8
+      "day_count": 10
     }
   },
   "meta": {
-    "last_run": "2026-08-12T08:47:21.661020"
+    "last_run": "2026-08-12T15:27:45.613468"
   },
   "history": [
+    {
+      "platform": "bsky",
+      "text": "In the age of AI, SEO metrics need a refresh. What are you measuring?",
+      "source": "Search Engine Journal",
+      "url": "https://www.searchenginejournal.com/the-metric-most-seos-are-still-not-measuring-in-the-age-of-ai/584027/",
+      "posted_at": "2026-08-12T15:27:45.613476"
+    },
+    {
+      "platform": "bsky",
+      "text": "Google's new guide on optimizing for generative AI search is out. Biggest takeaway? AI visibility runs on the same foundations as traditional SEO: strong technicals, authoritative content, and clear site structure.",
+      "source": "X @semrush",
+      "url": "https://nitter.net/semrush/status/2087503115939348736#m",
+      "posted_at": "2026-08-12T15:27:44.087363"
+    },
     {
       "platform": "bsky",
       "text": "New sites can benefit from links to get on Google's radar. But for established sites, only links from authoritative sources matter. Marie_Haynes shares her insights on the role of links in SEO. Read more at farrukh.top",
@@ -127,6 +143,18 @@
       "source": "X @moz",
       "url": "https://nitter.net/Moz/status/2084676999692353666#m",
       "posted_at": "2026-08-11T19:14:31.180653"
+    }
+  ],
+  "hooks": [
+    {
+      "platform": "bsky",
+      "hook": "google's new guide on optimizing for generative ai search is out. biggest takeaway? ai vis",
+      "at": "2026-08-12T15:27:44.087379"
+    },
+    {
+      "platform": "bsky",
+      "hook": "in the age of ai, seo metrics need a refresh. what are you measuring?",
+      "at": "2026-08-12T15:27:45.613490"
     }
   ]
 }
