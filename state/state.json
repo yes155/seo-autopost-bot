@@ -22,7 +22,9 @@
     "https://nitter.net/semrush/status/2086893118226329998#m",
     "https://nitter.net/mira_inam/status/2086844727681290316#m",
     "https://nitter.net/semrush/status/2086744386260353082#m",
-    "https://nitter.net/KorayGubur/status/2086923772586500462#m"
+    "https://nitter.net/KorayGubur/status/2086923772586500462#m",
+    "https://nitter.net/semrush/status/2085694215829262344#m",
+    "https://nitter.net/Marie_Haynes/status/2085017770098299172#m"
   ],
   "budgets": {
     "x": {
@@ -33,15 +35,29 @@
     },
     "bsky": {
       "month": "2026-08",
-      "month_count": 20,
+      "month_count": 22,
       "day": "2026-08-12",
-      "day_count": 6
+      "day_count": 8
     }
   },
   "meta": {
-    "last_run": "2026-08-12T13:26:56.987123"
+    "last_run": "2026-08-12T08:47:21.661020"
   },
   "history": [
+    {
+      "platform": "bsky",
+      "text": "New sites can benefit from links to get on Google's radar. But for established sites, only links from authoritative sources matter. Marie_Haynes shares her insights on the role of links in SEO. Read more at farrukh.top",
+      "source": "X @Marie_Haynes",
+      "url": "https://nitter.net/Marie_Haynes/status/2085017770098299172#m",
+      "posted_at": "2026-08-12T08:47:21.661030"
+    },
+    {
+      "platform": "bsky",
+      "text": "Semrush found that ChatGPT topic leaders had higher Authority Score in just 52.5% of cases. AI search topic ownership is more complex than traditional SEO. farrukh.top",
+      "source": "X @semrush",
+      "url": "https://nitter.net/semrush/status/2085694215829262344#m",
+      "posted_at": "2026-08-12T08:47:20.097857"
+    },
     {
       "platform": "bsky",
       "text": "Improved organic visibility after migrating from WordPress to Next.js, supported by Virtual DOM and micro-semantics. @KorayGubur's case study coming soon. Check farrukh.top for technical SEO insights",
