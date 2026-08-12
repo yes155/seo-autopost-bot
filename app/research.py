@@ -116,4 +116,17 @@ def fetch_all(config, state, topics):
         item.rank = rank
         ranked.append(item)
     ranked.sort(key=lambda it: it.rank, reverse=True)
-    return ranked
+
+    # Diversity pass: interleave so the top candidates span many sources instead
+    # of letting one source dominate the ranking.
+    by_source = {}
+    for item in ranked:
+        by_source.setdefault(item.source, []).append(item)
+    diversified = []
+    while by_source:
+        for source in list(by_source):
+            bucket = by_source[source]
+            diversified.append(bucket.pop(0))
+            if not bucket:
+                del by_source[source]
+    return diversified

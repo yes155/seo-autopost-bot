@@ -13,7 +13,12 @@
     "https://nitter.net/Moz/status/2084676999692353666#m",
     "https://nitter.net/semrush/status/2085779279804018891#m",
     "https://www.semrush.com/blog/local-keyword-research/",
-    "https://nitter.net/seroundtable/status/2085698097326289370#m"
+    "https://nitter.net/seroundtable/status/2085698097326289370#m",
+    "https://nitter.net/sejournal/status/2086779593814409580#m",
+    "https://nitter.net/sejournal/status/2086459987816075352#m",
+    "https://nitter.net/sengineland/status/2087252750128025602#m",
+    "https://nitter.net/sengineland/status/2085411747154854387#m",
+    "https://nitter.net/semrush/status/2087132693808980136#m"
   ],
   "budgets": {
     "x": {
@@ -24,15 +29,29 @@
     },
     "bsky": {
       "month": "2026-08",
-      "month_count": 14,
-      "day": "2026-08-11",
-      "day_count": 14
+      "month_count": 16,
+      "day": "2026-08-12",
+      "day_count": 2
     }
   },
   "meta": {
-    "last_run": "2026-08-11T23:26:59.423637"
+    "last_run": "2026-08-12T11:40:42.906525"
   },
   "history": [
+    {
+      "platform": "bsky",
+      "text": "Content hubs go beyond SEO structure, helping search engines and AI systems see your expertise as a connected topic map. Learn more: https://social.semrush.com/4wUMBN5 and visit farrukh.top for AI visibility insights",
+      "source": "X @semrush",
+      "url": "https://nitter.net/semrush/status/2087132693808980136#m",
+      "posted_at": "2026-08-12T11:40:42.906550"
+    },
+    {
+      "platform": "bsky",
+      "text": "AI Overviews favor proprietary data, with 44% of LLM citations from the first 30% of content. Time to rethink your approach? Learn more at farrukh.top",
+      "source": "X @sengineland",
+      "url": "https://nitter.net/sengineland/status/2085411747154854387#m",
+      "posted_at": "2026-08-12T11:40:37.998920"
+    },
     {
       "platform": "bsky",
       "text": "Wild Google ranking volatility spotted this week, per @seroundtable's August 7 report. No clear pattern, but a good reminder to keep a close eye on rankings.",
