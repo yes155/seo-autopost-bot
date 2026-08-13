@@ -23,7 +23,7 @@ LINKEDIN_HASHTAGS = {
     "general_seo": "#SEO #DigitalMarketing #Growth",
 }
 
-LIMITS = {"x": 280, "bsky": 300, "linkedin": 2800}
+LIMITS = {"x": 280, "bsky": 300, "linkedin": 1500}
 OPTIONAL = ["hashtags", "hashtags_linkedin", "tagline", "angle"]
 
 

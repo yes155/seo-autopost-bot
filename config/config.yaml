@@ -34,7 +34,7 @@ topics:
     keywords: ["seo", "search engine optimization", "google ranking", "backlinks", "link building", "content strategy"]
 
 research:
-  posts_per_day: 2
+  posts_per_day: 6
   lookback_days: 7
   max_items_per_source: 25
   google_news:

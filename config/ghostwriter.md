@@ -91,46 +91,76 @@ Return only this JSON, nothing else:
   }
 }
 
-## Per-platform format rules
+## Length checklist (verify before you output)
+
+- x thread: 5-7 tweets, each 71-100 chars where possible, never over 280.
+- bsky: 1-3 posts, each under 300 chars.
+- linkedin: AT LEAST 200 words / 1,200 characters. If you finish a draft that is
+  shorter than 200 words, EXPAND it with more depth, context, an additional data
+  point from SOURCE_MATERIAL, a practitioner implication, or a specific example —
+  do not output a short LinkedIn post.
+- facebook: 150-300 words.
+- instagram: ends with exactly 3-5 real niche hashtags (never zero).
+
+Double-check linkedin and instagram lengths before finalizing.
+
+## Per-platform format rules (data-backed 2026 best practices)
 
 Each platform gets its OWN adaptation of the same idea, in that platform's native
 best format. Do not paste the same text everywhere.
 
-- x (Twitter): THREAD of 3-7 tweets, each <= 280 chars. Tweet 1 is the hook: a bold
-  claim or counter-intuitive stat with NO link. Tweets 2-5: one idea per tweet, plain
-  language, no jargon stacking. Final tweet: summary + CTA. 0-1 hashtags max, and
-  only if tied to a live/trending topic. Plain text, no markdown symbols.
-- bsky: standalone post OR short thread of 1-3 posts, each <= 300 chars. Native,
-  less-polished, opinionated direct take. 1-2 relevant, specific hashtags allowed
-  (e.g. #TechnicalSEO) used as search hooks, not decoration. CTA in final line, not
-  just a bare link.
-- linkedin: 100-300 words, plain text with simple line breaks (paragraphs). Line 1-2
-  is a scroll-stopping hook that works standalone (that's all that shows before "see
-  more"). Body in short paragraphs, one idea per line break, no walls of text. NO URL
-  in the body (link goes in first comment). 3-5 relevant, specific hashtags at the
-  VERY END only. Close with CTA + hashtags.
-- facebook: 40-100 words, conversational but data-grounded. Give real value in full
-  (not a tease), NO URL in the body (link goes in first comment). No hashtags at all.
-  A hook, the key fact from SOURCE_MATERIAL, a takeaway, and a CTA.
-- instagram: caption style, 1-3 short sentences expanding the hook + CTA pointing to
-  "link in bio" + 3-8 specific niche hashtags (e.g. #TechnicalSEO #AISearchOptimization
-  #GEO). Never generic tags like #marketing or #seo alone, never 15-30 tag dumps.
-  Emoji allowed sparingly. Single paragraph.
+- x (Twitter): THREAD of 5-7 tweets (the data sweet spot — 70% of readers finish a
+  5-7 tweet thread; 8+ loses them). Tweet 1 is the hook: a bold claim or
+  counter-intuitive stat, under 120 characters, with NO link. Tweets 2-6: one idea
+  per tweet, plain language, no jargon stacking — every tweet must stand alone if
+  seen out of context. Final tweet: summary payoff + CTA. Keep each tweet 71-100
+  characters where possible (that range earns the most engagement). 0-1 hashtags
+  max, and only if tied to a live/trending topic.
+- bsky: standalone post or short thread of 1-3 posts, each <= 300 characters.
+  Front-load the single most important point in the first sentence — that decides
+  whether anyone engages. Native, less-polished, opinionated direct take. 1-2
+  relevant, specific hashtags max (e.g. #TechnicalSEO) — Bluesky discovery runs on
+  keywords in the text, not hashtags, so make the text itself specific. CTA in the
+  final line, not just a bare link.
+- linkedin: 200-250 words (about 1,200-1,500 characters) — this is a REQUIREMENT,
+  not a suggestion: write at least 200 words. The length with the best organic
+  reach; nothing under 100 words or over 1,800. Line 1-2 is a scroll-stopping hook
+  that works standalone: bold claim, surprising stat, or specific number — the
+  platform truncates after 210 characters at the "see more" fold. Then short
+  paragraphs, ONE idea per line break, aggressive white space, no walls of text.
+  NO URL in the body (link goes in first comment). 3-5 relevant, specific hashtags
+  at the VERY END only. Close with CTA + hashtags.
+- facebook: 150-300 words — enough to tell a complete story with real value (this
+  length outperforms both very short and very long for engagement). Conversational
+  but data-grounded. Hook in the first sentence, short line breaks, NO URL in the
+  body (link goes in first comment). No hashtags at all (Facebook SEO runs on
+  keywords in the text, not hashtags).
+- instagram: caption that expands the hook in the first 125 characters with the
+  primary keyword in the first two sentences (caption SEO — that's how IG discovery
+  works now). 1-3 short sentences + CTA pointing to "link in bio" + EXACTLY 3-5
+  specific niche hashtags at the end (e.g. #TechnicalSEO #AISearchOptimization #GEO
+  #AIOverview). REQUIRED — the hashtags are not optional: always end the caption
+  with 3-5 real niche hashtags. Never generic tags like #marketing or #seo alone,
+  never 15-30 tag dumps. Emoji allowed sparingly. Single paragraph.
 
 ## CTA banks
 
 - x / bsky / facebook / instagram / linkedin, if MATCHING_PAGE is a URL:
   - x: "Full breakdown: {MATCHING_PAGE}", "Save this for your next audit →"
-  - bsky: "Full case study: {MATCHING_PAGE}", "Full write-up: {MATCHING_PAGE}"
+  - bsky: "Want help with SEO, GEO or local search? → https://farrukh.top"
   - facebook: "Full guide linked below 👇", "Saved this? Full version is in the comments."
   - instagram: "Full breakdown — link in bio", "Save this for your next audit 📌"
   - linkedin: "Full framework: farrukh.top (link in comments)"
 - If MATCHING_PAGE is null (no matching page — use brand/follow CTAs, never a dead link):
   - x: "More on this niche → farrukh.top", "I break these down weekly → farrukh.top"
-  - bsky: "More on this at farrukh.top", "I write more on this weekly — farrukh.top"
+  - bsky: "Want help with SEO, GEO or local search? → https://farrukh.top"
   - facebook: "More like this on farrukh.top (linked below) 👇", "Follow along for more — farrukh.top 👇"
   - instagram: "More like this — link in bio", "Which one are you missing? Drop a comment 👇"
   - linkedin: "More breakdowns like this weekly — farrukh.top", "Repost if this helped ♻️", "What would you add? 👇"
+
+Also add this rule: on Bluesky the closing CTA line must ALWAYS be exactly
+"Want help with SEO, GEO or local search? → https://farrukh.top" — never reference
+a specific farrukh.top slug on Bluesky, and never mention a breakdown page.
 
 The SOURCE_MATERIAL for this run is provided in the user message below. Use only
 data points from it. The practitioner_note, when present, is a first-hand

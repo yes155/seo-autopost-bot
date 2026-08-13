@@ -92,7 +92,7 @@ def render_card(title, brand, topic_label, out_path, cta=None, handle=None):
     font_cta = _font(32, bold=True)
     font_footer = _font(26)
 
-    # ---- Zone 1: pillar badge (left) + watermark (right) ----
+    # ---- Zone 1: pillar badge (left) ----
     topic_key = (topic_label or "").strip()
     pillar = topic_key
     badge_color = PILLAR_COLORS.get(pillar, ACCENT)
@@ -101,11 +101,6 @@ def render_card(title, brand, topic_label, out_path, cta=None, handle=None):
     bx = 40
     draw.rounded_rectangle([bx, 40, bx + badge_w, 84], radius=12, fill=badge_color)
     draw.text((bx + 18, 52), badge_text, font=font_badge, fill=(15, 23, 42))
-
-    website = brand.get("website", "https://farrukh.top").replace("https://", "").replace("http://", "").rstrip("/")
-    watermark = website.lower()
-    ww = draw.textlength(watermark, font=font_badge)
-    draw.text((WIDTH - 40 - ww, 52), watermark, font=font_badge, fill=MUTED)
 
     # ---- Zone 2: headline (<=10 words, large bold) ----
     words = title.split()
@@ -124,10 +119,12 @@ def render_card(title, brand, topic_label, out_path, cta=None, handle=None):
     y += 66
 
     # ---- Zone 4: divider + CTA row ----
-    cta_line_y = HEIGHT - 160
-    draw.line([(80, cta_line_y - 34), (WIDTH - 80, cta_line_y - 34)], fill=(58, 72, 94))
+    cta_line_y = HEIGHT - 176
+    draw.line([(80, cta_line_y - 30), (WIDTH - 80, cta_line_y - 30)], fill=(58, 72, 94))
     cta_text = cta or _default_cta(brand)
-    draw.text((80, cta_line_y), cta_text, font=font_cta, fill=ACCENT)
+    cta_lines = _wrap(draw, cta_text, font_cta, WIDTH - 160)[:2]
+    for i, line in enumerate(cta_lines):
+        draw.text((80, cta_line_y + i * 44), line, font=font_cta, fill=ACCENT)
 
     # ---- Zone 5: footer identity row ----
     footer_y = HEIGHT - 88
@@ -153,4 +150,5 @@ def _subtext(brand, topic_label):
 
 
 def _default_cta(brand):
-    return f"More like this \u2192 {brand.get('website', 'https://farrukh.top').replace('https://', '').replace('http://', '').rstrip('/')}"
+    website = brand.get("website", "https://farrukh.top")
+    return f"Want help with SEO, GEO or local search? \u2192 {website}"

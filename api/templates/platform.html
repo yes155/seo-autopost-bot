@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ platform }} &mdash; {{ brand.name }}</title>
+  <style>
+    :root {
+      --bg: #0e1116; --card: #171c24; --card2: #1e2530;
+      --line: #2a3340; --text: #e6ebf2; --muted: #8b98a9;
+      --accent: #4f9cf9; --good: #37d67a; --bad: #ff5c5c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    header {
+      padding: 24px 28px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    h1 { font-size: 20px; margin: 0; text-transform: capitalize; }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 24px 28px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 12px; padding: 18px 20px; margin-bottom: 20px;
+    }
+    .card h2 { font-size: 15px; margin: 0 0 14px; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+    .btn {
+      background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+      padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn.secondary { background: var(--card2); color: var(--text); border: 1px solid var(--line); }
+    .post {
+      border: 1px solid var(--line); border-radius: 10px; background: var(--card2);
+      padding: 16px; margin-bottom: 16px;
+    }
+    .post .meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .post .meta a { color: var(--accent); text-decoration: none; }
+    .post .text { font-size: 14px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+    .post .pic { margin-top: 12px; }
+    .post .pic img { max-width: 100%; border-radius: 8px; border: 1px solid var(--line); }
+    .copyrow { margin-top: 12px; display: flex; gap: 10px; align-items: center; }
+    .chip {
+      display: inline-block; background: #243246; color: var(--accent);
+      border-radius: 999px; padding: 2px 10px; font-size: 12px; margin-right: 6px;
+    }
+    .note { font-size: 12px; color: var(--muted); }
+    .success { color: var(--good); }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>{{ platform }}</h1>
+    <p><a href="/" style="color:var(--accent); text-decoration:none;">&larr; Dashboard</a>
+      &middot; {{ 'Auto-posted on your local machine' if platform_cfg.mode == 'auto' else 'Copy &amp; paste manually' }}</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h2>Ready to post &mdash; {{ posts|length }} post(s)</h2>
+    {% if posts %}
+      {% for it in posts %}
+      <div class="post" id="post-{{ it.id }}">
+        <div class="meta">
+          <span class="chip">{{ it.topic }}</span>
+          {% if it.topic_tag %}<span class="chip">{{ it.topic_tag }}</span>{% endif %}
+          <span>{{ it.source }}</span>
+          <a href="{{ it.url }}" target="_blank" rel="noopener">source</a>
+        </div>
+        <div class="text">{{ it.body }}</div>
+        {% if it.media %}
+        <div class="pic"><img src="{{ it.media }}" alt="card"></div>
+        {% endif %}
+        {% if it.citation %}<div class="note" style="margin-top:8px;">Citation: {{ it.citation }}</div>{% endif %}
+        {% if it.comment and it.comment.get(platform) %}
+        <div class="note" style="margin-top:8px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 10px;">
+          <b>First comment (link):</b> <span style="color:var(--accent);">{{ it.comment.get(platform) }}</span>
+        </div>
+        {% endif %}
+        <div class="copyrow">
+          <button class="btn" onclick="copyText(this, '{{ platform }}', '{{ it.id }}')">Copy post</button>
+          <span class="note" id="copied-{{ it.id }}"></span>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="note">No prepared posts for {{ platform }} yet. Go back to the <a href="/" style="color:var(--accent);">dashboard</a> and click "Generate posts".</p>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  async function copyText(btn, platform, id) {
+    const postEl = document.getElementById('post-' + id);
+    const textEl = postEl.querySelector('.text');
+    const text = textEl.textContent;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); copied = true; } catch (e2) {}
+      ta.remove();
+    }
+    const status = document.getElementById('copied-' + id);
+    if (status) { status.textContent = copied ? 'Copied!' : 'Copy failed - select text manually'; }
+  }
+</script>
+</body>
+</html>

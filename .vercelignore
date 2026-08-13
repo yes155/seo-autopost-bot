@@ -1,0 +1,10 @@
+.venv
+__pycache__
+*.log
+state/
+out/
+dash_run.log
+bsky_scheduler.log
+dash_supervisor.log
+pipeline_copy.py
+.vercel

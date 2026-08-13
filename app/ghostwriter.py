@@ -1,9 +1,17 @@
-import json
+﻿import json
 import os
 import re
+import sys
 from datetime import datetime, timezone
 
 import requests
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+
+def _print(text):
+    print(text)
 
 
 def load_prompt(path):
@@ -67,8 +75,8 @@ def generate(item, system_template, user_template, topic_category="", practition
         user_template, item, topic_category=topic_category, practitioner_note=practitioner_note,
         matching_page=matching_page,
     )
-    print(f"[ghostwriter] source: {item.title} | {item.source} | {item.url}")
-    print(f"[ghostwriter] SOURCE_MATERIAL:\n{build_source_material(item)}")
+    _print(f"[ghostwriter] source: {item.title} | {item.source} | {item.url}")
+    _print(f"[ghostwriter] SOURCE_MATERIAL:\n{build_source_material(item)}")
     try:
         resp = requests.post(
             _endpoint(),
@@ -83,6 +91,7 @@ def generate(item, system_template, user_template, topic_category="", practition
                     {"role": "user", "content": user},
                 ],
                 "temperature": 0.6,
+                "max_tokens": 2000,
             },
             timeout=90,
         )
@@ -95,20 +104,23 @@ def generate(item, system_template, user_template, topic_category="", practition
             total = sum(len(v) for v in threads.values() if isinstance(v, list)) + sum(
                 1 for v in threads.values() if isinstance(v, str) and v
             )
-            print(f"[ghostwriter] generated ({total} platform pieces, "
-                  f"status={parsed.get('status')}):")
+            _print(f"[ghostwriter] generated ({total} platform pieces, "
+                   f"status={parsed.get('status')}):")
             for platform in ("x", "bsky", "linkedin", "facebook", "instagram"):
                 val = threads.get(platform)
                 if not val:
                     continue
                 if isinstance(val, list):
                     for i, part in enumerate(val, 1):
-                        print(f"[ghostwriter]   {platform} part {i}: {part}")
+                        _print(f"[ghostwriter]   {platform} part {i}: {part}")
                 else:
-                    print(f"[ghostwriter]   {platform}: {val}")
-        return parsed
+                    _print(f"[ghostwriter]   {platform}: {val}")
+            return parsed
+        _print("[ghostwriter] WARNING: model returned non-JSON, first 500 chars: "
+               + content[:500])
+        return None
     except Exception as exc:
-        print(f"[ghostwriter] API error: {type(exc).__name__}: {exc}")
+        _print(f"[ghostwriter] API error: {type(exc).__name__}: {exc}")
         return None
 
 

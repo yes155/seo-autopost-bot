@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ brand.name }} &mdash; Autopost Dashboard</title>
+  <style>
+    :root {
+      --bg: #0e1116; --card: #171c24; --card2: #1e2530;
+      --line: #2a3340; --text: #e6ebf2; --muted: #8b98a9;
+      --accent: #4f9cf9; --good: #37d67a; --bad: #ff5c5c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    header {
+      padding: 24px 28px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    h1 { font-size: 20px; margin: 0; }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 28px; }
+    .row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 12px; padding: 18px 20px; margin-bottom: 20px;
+    }
+    .card h2 { font-size: 15px; margin: 0 0 14px; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+    .badges { display: flex; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      background: var(--card2); border: 1px solid var(--line); border-radius: 10px;
+      padding: 10px 14px; min-width: 140px;
+    }
+    .badge .name { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .badge .num { font-size: 18px; font-weight: 600; margin-top: 2px; }
+    .badge.on { border-color: var(--good); }
+    .badge.off { opacity: .5; }
+    .btn {
+      background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+      padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn:disabled { opacity: .5; cursor: wait; }
+    .btn.secondary { background: var(--card2); color: var(--text); border: 1px solid var(--line); }
+    .post {
+      border: 1px solid var(--line); border-radius: 10px; background: var(--card2);
+      padding: 14px 16px; margin-bottom: 12px;
+    }
+    .post .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .post .meta a { color: var(--accent); text-decoration: none; }
+    .post .text { font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .pblock { margin: 10px 0; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+    .pblock .plabel { font-size: 12px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+    .pblock .copy { margin-top: 8px; padding: 6px 12px; font-size: 12px; }
+    .post .pic { margin-top: 10px; }
+    .post .pic img { max-width: 100%; border-radius: 8px; border: 1px solid var(--line); }
+    .note { font-size: 12px; color: var(--muted); }
+    textarea {
+      width: 100%; background: var(--card2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 8px; padding: 10px; font-family: inherit; font-size: 13px; min-height: 60px; resize: vertical;
+    }
+    .spinner { color: var(--muted); font-size: 13px; padding: 8px 0; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>{{ brand.name }}</h1>
+    <p>{{ brand.tagline }} &middot; Generate ready-to-copy posts. Bluesky auto-posting runs on your local machine.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="row">
+    <div class="card" style="flex:1; min-width:280px;">
+      <h2>Platforms &mdash; click to open ready-to-copy posts</h2>
+      <div class="badges">
+        {% for p in platforms %}
+        <a href="/platform/{{ p.name }}" style="text-decoration:none; color:inherit;">
+          <div class="badge {{ 'on' if p.enabled else 'off' }}">
+            <div class="name">{{ p.name }} &middot; {{ 'auto' if p.mode == 'auto' else 'manual' }}</div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      <p class="note" style="margin-top:10px;">{{ draft_count }} draft(s) saved.</p>
+    </div>
+    <div class="card" style="flex:1; min-width:280px;">
+      <h2>Ghostwriter brief (optional)</h2>
+      <form onsubmit="saveNote(event)">
+        <textarea name="note" id="note" placeholder="Optional first-hand insight for today's posts. Leave empty to skip.">{{ note }}</textarea>
+        <div style="margin-top:10px;"><button class="btn secondary" type="submit">Save brief</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Generate new posts</h2>
+    <button class="btn" onclick="generatePosts()">Generate posts</button>
+    <div id="spinner" class="spinner" style="display:none;">Generating with ghostwriter&hellip; this takes ~10-30s. Please wait.</div>
+    <div id="preview"></div>
+    <p class="note" id="previewNote"></p>
+  </div>
+</div>
+
+<script>
+  function esc(s) {
+    const d = document.createElement('div');
+    d.textContent = s == null ? '' : s;
+    return d.innerHTML;
+  }
+
+  function renderTexts(texts) {
+    return texts.map(function (t, i) {
+      let label = (texts.length > 1) ? '<b>Part ' + (i + 1) + ' \u00b7 </b>' : '';
+      return '<div class="text">' + label + esc(t) + '</div>';
+    }).join('');
+  }
+
+  function copyBtn(text) {
+    return '<button class="btn secondary copy" onclick="copyText(this, \'' + btoa(unescape(encodeURIComponent(text))) + '\')">Copy</button>';
+  }
+
+  async function copyText(btn, b64) {
+    const text = decodeURIComponent(escape(atob(b64)));
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = 'Copied!';
+    } catch (e) {
+      btn.textContent = 'Copy failed';
+    }
+    setTimeout(function () { btn.textContent = 'Copy'; }, 2000);
+  }
+
+  function renderPreview(box, items) {
+    if (!items || !items.length) {
+      box.innerHTML = '<p class="note">No posts could be prepared right now. Sources may be unavailable.</p>';
+      return;
+    }
+    const html = items.map(function (it) {
+      let body = '';
+      if (it.bsky_thread && it.bsky_thread.length) {
+        body += '<div class="pblock"><div class="plabel">Bluesky <span class="note">(auto-posted locally)</span></div>' +
+          renderTexts(it.bsky_thread) + copyBtn(it.bsky_thread.join('\n\n')) + '</div>';
+      }
+      if (it.x_thread && it.x_thread.length) {
+        body += '<div class="pblock"><div class="plabel">X / Twitter <span class="note">(copy &amp; paste)</span></div>' +
+          renderTexts(it.x_thread) + copyBtn(it.x_thread.join('\n\n')) + '</div>';
+      }
+      ['linkedin', 'facebook', 'instagram'].forEach(function (k) {
+        if (it[k]) {
+          body += '<div class="pblock"><div class="plabel">' + k[0].toUpperCase() + k.slice(1) + ' <span class="note">(copy &amp; paste)</span></div>' +
+            '<div class="text">' + esc(it[k]) + '</div>' + copyBtn(it[k]) + '</div>';
+        }
+      });
+      return '<div class="post">' +
+        '<div class="meta">' +
+        '<span>' + esc(it.topic) + '</span>' +
+        (it.topic_tag ? '<span>#' + esc(it.topic_tag) + '</span>' : '') +
+        '<span>' + esc(it.source) + '</span>' +
+        '<a href="' + esc(it.url) + '" target="_blank" rel="noopener">source</a>' +
+        '</div>' + body +
+        (it.media ? '<div class="pic"><img src="' + esc(it.media) + '" alt="card"></div>' : '') +
+        '</div>';
+    }).join('');
+    box.innerHTML = html;
+  }
+
+  async function generatePosts() {
+    const box = document.getElementById('preview');
+    const note = document.getElementById('previewNote');
+    const sp = document.getElementById('spinner');
+    sp.style.display = 'block';
+    note.textContent = '';
+    box.innerHTML = '';
+    try {
+      const r = await fetch('/preview?count=1', { method: 'POST' });
+      if (!r.ok) {
+        throw new Error('HTTP ' + r.status);
+      }
+      const items = await r.json();
+      renderPreview(box, items);
+      note.textContent = 'Drafts saved. Open a platform page above to copy its post.';
+    } catch (e) {
+      note.textContent = 'Preview failed: ' + esc(e);
+    } finally {
+      sp.style.display = 'none';
+    }
+  }
+
+  async function saveNote(ev) {
+    ev.preventDefault();
+    const note = document.getElementById('note').value;
+    await fetch('/save-note', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ note })
+    });
+    alert('Brief saved.');
+  }
+</script>
+</body>
+</html>

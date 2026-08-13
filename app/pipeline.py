@@ -68,10 +68,8 @@ def _practitioner_note(config_path):
 
 
 def _cta_for(topic_name, matching_page, brand):
-    website = brand.get("website", "https://farrukh.top").replace("https://", "").replace("http://", "").rstrip("/")
-    if matching_page:
-        return f"Full breakdown \u2192 {matching_page.replace('https://', '').replace('http://', '')}"
-    return f"More like this \u2192 {website}"
+    website = brand.get("website", "https://farrukh.top")
+    return f"Want help with SEO, GEO or local search? \u2192 {website}"
 
 
 def prepare(config_path, count=1):
@@ -106,7 +104,7 @@ def prepare(config_path, count=1):
             continue
         else:
             threads = ghost.get("threads") or {}
-            x_thread = [t.strip() for t in threads.get("x", []) if t and t.strip()][:5]
+            x_thread = [t.strip() for t in threads.get("x", []) if t and t.strip()][:7]
             bsky_thread = [t.strip() for t in threads.get("bsky", []) if t and t.strip()][:3]
             if not x_thread:
                 state.mark_seen(item.url)
@@ -118,11 +116,15 @@ def prepare(config_path, count=1):
             post.bsky_thread = bsky_thread or x_thread[:1]
             post.source_citation = ghost.get("source_citation")
             post.topic_tag = ghost.get("topic_tag")
-            for platform, limit in (("x", 280), ("bsky", 300), ("linkedin", 2800)):
+            for platform, limit in (("x", 280), ("bsky", 300), ("linkedin", 1500)):
                 pool = x_thread if platform == "x" else bsky_thread or x_thread[:1]
                 first = pool[0]
                 link = item.url if any(item.url in t for t in pool) else None
                 post.text[platform] = _fit_thread_text(first, limit, link)
+            site_url = config["brand"].get("website", "https://farrukh.top")
+            if site_url not in post.text.get("bsky", ""):
+                bsky_text = f"{post.text.get('bsky', '')}\n\n{site_url}".strip()
+                post.text["bsky"] = _fit_thread_text(bsky_text, 300, site_url)
             post.longform = {
                 "linkedin": threads.get("linkedin", "").strip(),
                 "facebook": threads.get("facebook", "").strip(),

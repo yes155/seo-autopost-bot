@@ -24,7 +24,17 @@
     "https://nitter.net/semrush/status/2086744386260353082#m",
     "https://nitter.net/KorayGubur/status/2086923772586500462#m",
     "https://nitter.net/semrush/status/2085694215829262344#m",
-    "https://nitter.net/Marie_Haynes/status/2085017770098299172#m"
+    "https://nitter.net/Marie_Haynes/status/2085017770098299172#m",
+    "https://nitter.net/semrush/status/2087503115939348736#m",
+    "https://nitter.net/rustybrick/status/2087591498573336908#m",
+    "https://searchengineland.com/seo-sabotage-lawsuit-toxic-backlinks-484795",
+    "https://nitter.net/sejournal/status/2087616554955362379#m",
+    "https://nitter.net/sejournal/status/2087616500190400955#m",
+    "https://nitter.net/semrush/status/2087522018610585843#m",
+    "https://nitter.net/KorayGubur/status/2087641808637706623#m",
+    "https://www.searchenginejournal.com/how-to-create-health-ymyl-content-that-performs-in-ai-search/584431/",
+    "https://www.searchenginejournal.com/the-metric-most-seos-are-still-not-measuring-in-the-age-of-ai/584027/",
+    "https://www.searchenginejournal.com/how-do-i-know-if-ai-overviews-are-taking-clicks-from-my-site-and-what-can-i-do-about-it-ask-an-seo/583417/"
   ],
   "budgets": {
     "x": {
@@ -35,15 +45,85 @@
     },
     "bsky": {
       "month": "2026-08",
-      "month_count": 22,
-      "day": "2026-08-12",
+      "month_count": 32,
+      "day": "2026-08-13",
       "day_count": 8
     }
   },
   "meta": {
-    "last_run": "2026-08-12T08:47:21.661020"
+    "last_run": "2026-08-13T18:00:41.900278"
   },
   "history": [
+    {
+      "platform": "bsky",
+      "text": "Stable rankings, stable impressions, but falling CTR? AI Overviews might be taking your clicks. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
+      "source": "Search Engine Journal",
+      "url": "https://www.searchenginejournal.com/how-do-i-know-if-ai-overviews-are-taking-clicks-from-my-site-and-what-can-i-do-about-it-ask-an-seo/583417/",
+      "posted_at": "2026-08-13T18:00:41.900337"
+    },
+    {
+      "platform": "bsky",
+      "text": "In the age of AI, answer-first structure beats keyword density for AI Overview citation. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
+      "source": "Search Engine Journal",
+      "url": "https://www.searchenginejournal.com/the-metric-most-seos-are-still-not-measuring-in-the-age-of-ai/584027/",
+      "posted_at": "2026-08-13T16:00:58.509437"
+    },
+    {
+      "platform": "bsky",
+      "text": "Today in AI SEO | How to Create Health & YMYL Content That Performs in AI Search Here's what's moving in the search industry today https://www.searchenginejournal.com/how-to-create-health-ymyl-content-that-performs-in-ai-search/584431/ #AISEO #ChatGPTSEO #AIOverview",
+      "source": "Search Engine Journal",
+      "url": "https://www.searchenginejournal.com/how-to-create-health-ymyl-content-that-performs-in-ai-search/584431/",
+      "posted_at": "2026-08-13T14:55:45.195472"
+    },
+    {
+      "platform": "bsky",
+      "text": "RT by @KorayGubur: My 3rd SEO Case Study with @sengineland is published. My third case study for @sengineland is now live, featuring examples from multiple websites. There are two primary ways to build authority signals that can help trigger https://nitter.net/KorayGubur/status/2087641808637706623#m",
+      "source": "X @koraygubur",
+      "url": "https://nitter.net/KorayGubur/status/2087641808637706623#m",
+      "posted_at": "2026-08-13T14:55:40.180081"
+    },
+    {
+      "platform": "bsky",
+      "text": "Combining SEO and AI search leads to more traffic and leads for 81% of marketers. Full case study: https://farrukh.top/insights/faq-schema-ai-overviews",
+      "source": "X @semrush",
+      "url": "https://nitter.net/semrush/status/2087522018610585843#m",
+      "posted_at": "2026-08-13T14:44:03.421461"
+    },
+    {
+      "platform": "bsky",
+      "text": "48% of agencies struggle to track AI-driven brand discovery. Shift to AI search visibility metrics for better insights.\n\nhttps://farrukh.top",
+      "source": "X @sejournal",
+      "url": "https://nitter.net/sejournal/status/2087616500190400955#m",
+      "posted_at": "2026-08-13T14:43:01.959356"
+    },
+    {
+      "platform": "bsky",
+      "text": "SEJournal's latest report confirms: answer-first structure beats keyword density in AI search. What's your content strategy?\n\nhttps://farrukh.top",
+      "source": "X @sejournal",
+      "url": "https://nitter.net/sejournal/status/2087616554955362379#m",
+      "posted_at": "2026-08-13T14:42:28.610660"
+    },
+    {
+      "platform": "bsky",
+      "text": "SEO sabotage lawsuits are gaining traction, with a new case focusing on toxic backlinks. This has major implications for AI SEO, particularly with backlink quality impacting AI Overview citation. Full case study: https://farrukh.top/insights/original-data-solo-seo",
+      "source": "Search Engine Land",
+      "url": "https://searchengineland.com/seo-sabotage-lawsuit-toxic-backlinks-484795",
+      "posted_at": "2026-08-13T14:41:43.664270"
+    },
+    {
+      "platform": "bsky",
+      "text": "Today in SEO | Judge lets SEO sabotage lawsuit over toxic backlinks move forward https://searchengineland.com/seo-sabotage-lawsuit-toxic-backlinks-484795 A signal worth tracking for your content strategy https://nitter.net/rustybrick/status/2087591498573336908#m #SEO #ContentStrategy",
+      "source": "X @rustybrick",
+      "url": "https://nitter.net/rustybrick/status/2087591498573336908#m",
+      "posted_at": "2026-08-12T23:59:31.018915"
+    },
+    {
+      "platform": "bsky",
+      "text": "Google drew a clear line around AI search optimization: it\u2019s SEO. On May 15, 2026, Google published its official guide, \u201cOptimizing your website for generative AI features on Google Search.\u201d John Mueller announced the release on the Google Sear https://nitter.net/semrush/status/2087503115939348736#m",
+      "source": "X @semrush",
+      "url": "https://nitter.net/semrush/status/2087503115939348736#m",
+      "posted_at": "2026-08-12T23:59:26.818248"
+    },
     {
       "platform": "bsky",
       "text": "New sites can benefit from links to get on Google's radar. But for established sites, only links from authoritative sources matter. Marie_Haynes shares her insights on the role of links in SEO. Read more at farrukh.top",
@@ -127,6 +207,58 @@
       "source": "X @moz",
       "url": "https://nitter.net/Moz/status/2084676999692353666#m",
       "posted_at": "2026-08-11T19:14:31.180653"
+    }
+  ],
+  "hooks": [
+    {
+      "platform": "bsky",
+      "hook": "google drew a clear line around ai search optimization: it\u2019s seo. on may 15, 2026, google ",
+      "at": "2026-08-12T23:59:26.818318"
+    },
+    {
+      "platform": "bsky",
+      "hook": "today in seo | judge lets seo sabotage lawsuit over toxic backlinks move forward https://s",
+      "at": "2026-08-12T23:59:31.018952"
+    },
+    {
+      "platform": "bsky",
+      "hook": "seo sabotage lawsuits are gaining traction, with a new case focusing on toxic backlinks. t",
+      "at": "2026-08-13T14:41:43.664295"
+    },
+    {
+      "platform": "bsky",
+      "hook": "sejournal's latest report confirms: answer-first structure beats keyword density in ai sea",
+      "at": "2026-08-13T14:42:28.610725"
+    },
+    {
+      "platform": "bsky",
+      "hook": "48% of agencies struggle to track ai-driven brand discovery. shift to ai search visibility",
+      "at": "2026-08-13T14:43:01.959414"
+    },
+    {
+      "platform": "bsky",
+      "hook": "combining seo and ai search leads to more traffic and leads for 81% of marketers. full cas",
+      "at": "2026-08-13T14:44:03.421489"
+    },
+    {
+      "platform": "bsky",
+      "hook": "rt by @koraygubur: my 3rd seo case study with @sengineland is published. my third case stu",
+      "at": "2026-08-13T14:55:40.180165"
+    },
+    {
+      "platform": "bsky",
+      "hook": "today in ai seo | how to create health & ymyl content that performs in ai search here's wh",
+      "at": "2026-08-13T14:55:45.195644"
+    },
+    {
+      "platform": "bsky",
+      "hook": "in the age of ai, answer-first structure beats keyword density for ai overview citation. w",
+      "at": "2026-08-13T16:00:58.509472"
+    },
+    {
+      "platform": "bsky",
+      "hook": "stable rankings, stable impressions, but falling ctr? ai overviews might be taking your cl",
+      "at": "2026-08-13T18:00:41.900426"
     }
   ]
 }

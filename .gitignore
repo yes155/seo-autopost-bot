@@ -6,3 +6,5 @@ out/media/
 state/practitioner_note.txt
 *.log
 start_dashboard.bat
+
+.vercel

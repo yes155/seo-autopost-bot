@@ -1,58 +1,62 @@
 {
   "draft_0": {
-    "id": "24a250fa",
-    "title": "Google drew a clear line around AI search optimization: it’s SEO. On May 15, 2026, Google published its official guide, “Optimizing your website for generative AI features on Google Search.” John Mueller announced the release on the Google Search Central Blog, and Google added a new “Generative AI fundamentals” section to Search Central documentation. The biggest takeaway: if your content doesn’t meet the quality and technical standards needed to rank in traditional search, it won’t win visibility in AI-generated answers either. Google also shut down several popular GEO tactics. According to the guide, SEOs can ignore llms.txt files, AI-only rewrites, content “chunking,” and special Markdown or schema implementations built solely for generative AI visibility. The broader message is even bigger: Google frames AEO and GEO as extensions of SEO – not separate disciplines with separate playbooks. AI visibility runs on the same foundations: strong technical SEO, authoritative content, and clear site structure. Learn more: https://social.semrush.com/4x1Rios.",
-    "source": "X @semrush",
-    "url": "https://nitter.net/semrush/status/2087503115939348736#m",
-    "topic": "AI SEO",
-    "topic_tag": "ai-seo",
-    "citation": "Google's 'Optimizing your website for generative AI features on Google Search' guide",
-    "media": "/media/aiseo-50533afc98.png",
+    "id": "cc34b161",
+    "title": "RT by @KorayGubur: My 3rd SEO Case Study with @sengineland is published. My third case study for @sengineland is now live, featuring examples from multiple websites. There are two primary ways to build authority signals that can help trigger NavBoost through semantics, user interaction data, and PageRank: Cover an entity comprehensively, including all its relevant attributes. Cover a query template comprehensively, including all its meaningful variations. This case study explains how to apply both approaches by structuring topical maps into core and outer sections. It also includes a technical SEO and exact-match domain example, exploring a back-end migration and its impact on crawl behavior, indexing, and rankings. Add it to your weekend reading list. https://searchengineland.com/query-templates-topical-authority-484676",
+    "source": "X @koraygubur",
+    "url": "https://nitter.net/KorayGubur/status/2087641808637706623#m",
+    "topic": "Technical SEO",
+    "topic_tag": "technical-seo",
+    "citation": "KorayGubur's case study on Search Engine Land",
+    "media": "/media/technical_seo-2c4643e938.png",
     "x_thread": [
-      "Google just drew a clear line: AI search optimization is SEO. No separate playbook needed.",
-      "Key takeaway from Google's new guide: content must meet quality and technical standards to rank in traditional search and AI-generated answers.",
-      "Ignore llms.txt files, AI-only rewrites, and special schema implementations built solely for generative AI visibility. Google says they're not needed.",
-      "AI visibility runs on strong technical SEO, authoritative content, and clear site structure. Focus on the foundations.",
-      "Full breakdown: https://farrukh.top/insights/faq-schema-ai-overviews"
+      "Building authority signals just got a boost. Covering an entity comprehensively, including all its relevant attributes, can trigger NavBoost through semantics, user interaction data, and PageRank.",
+      "Did you know a single query can sit inside thousands of variations? Mapping those patterns can build topical authority across an entire search network.",
+      "Technical SEO tip: structuring topical maps into core and outer sections can help apply both entity and query template approaches.",
+      "Back-end migration can impact crawl behavior, indexing, and rankings. Learn from a real example in KorayGubur's case study.",
+      "Want to improve your site's authority signals? Read the full breakdown: https://farrukh.top/insights/schema-as-citation-signal",
+      "Save this for your next audit: entity comprehension and query template coverage are key to triggering NavBoost.",
+      "Full breakdown: https://farrukh.top/insights/schema-as-citation-signal"
     ],
     "bsky_thread": [
-      "Google's guide to optimizing for generative AI search is out. Big takeaway: AI visibility is an extension of SEO, not a separate discipline.",
-      "I'm seeing a pattern: answer-first structure beats keyword density for AI Overview citation. More on this at https://farrukh.top/insights/faq-schema-ai-overviews"
+      "Building authority signals just got a boost. Covering an entity comprehensively can trigger NavBoost through semantics and PageRank. Want help with SEO, GEO or local search? → https://farrukh.top"
     ],
-    "linkedin": "Google just published its official guide to optimizing for generative AI features on Google Search. The biggest takeaway: AI search optimization is SEO. If your content doesn't meet the quality and technical standards needed to rank in traditional search, it won't win visibility in AI-generated answers either. Google also shut down several popular GEO tactics, including llms.txt files and AI-only rewrites. The broader message is that AI visibility runs on the same foundations as SEO: strong technical SEO, authoritative content, and clear site structure. Full framework: #AISEO #TechnicalSEO",
-    "facebook": "Google says AI search optimization is just SEO. Focus on strong technical SEO, authoritative content, and clear site structure for AI visibility. Full guide linked below 👇",
-    "instagram": "Google's guide to AI search optimization is out! 🚀 Key takeaway: AI visibility is an extension of SEO. Focus on strong technical SEO, authoritative content, and clear site structure. Full breakdown — link in bio #AISEO #TechnicalSEO",
+    "linkedin": "Building authority signals is crucial for triggering NavBoost through semantics, user interaction data, and PageRank. According to KorayGubur's case study on Search Engine Land, there are two primary ways to build authority signals: covering an entity comprehensively, including all its relevant attributes, and covering a query template comprehensively, including all its meaningful variations. This can be achieved by structuring topical maps into core and outer sections. A real example of a back-end migration and its impact on crawl behavior, indexing, and rankings is also provided. To learn more about how to apply these approaches, read the full breakdown: link in comments. Full framework: farrukh.top (link in comments) #TechnicalSEO #AuthoritySignals #NavBoost",
+    "facebook": "Did you know that building authority signals can help trigger NavBoost through semantics, user interaction data, and PageRank? According to KorayGubur's case study, covering an entity comprehensively and covering a query template comprehensively are two primary ways to build authority signals. This can be achieved by structuring topical maps into core and outer sections. A real example of a back-end migration and its impact on crawl behavior, indexing, and rankings is also provided. To learn more, check out the full guide linked below. Saved this? Full version is in the comments.",
+    "instagram": "Building authority signals just got a boost! Covering an entity comprehensively can trigger NavBoost through semantics and PageRank. Link in bio for the full breakdown. #TechnicalSEO #AuthoritySignals #NavBoost #SEOTips",
+    "comment": {
+      "linkedin": "https://farrukh.top/insights/schema-as-citation-signal",
+      "facebook": "https://farrukh.top/insights/schema-as-citation-signal"
+    },
+    "matching_page": "https://farrukh.top/insights/schema-as-citation-signal"
+  },
+  "draft_1": {
+    "id": "250b2046",
+    "title": "How to Create Health & YMYL Content That Performs in AI Search",
+    "source": "Search Engine Journal",
+    "url": "https://www.searchenginejournal.com/how-to-create-health-ymyl-content-that-performs-in-ai-search/584431/",
+    "topic": "AI SEO",
+    "topic_tag": "ai-seo",
+    "citation": "Search Engine Journal's August 12, 2026 report",
+    "media": "/media/aiseo-3575fcca4d.png",
+    "x_thread": [
+      "AI Overviews now answer most medical queries, making thin health content nearly invisible.",
+      "Per Search Engine Journal, creating high-performing health & YMYL content in AI Search requires more than just keyword density.",
+      "Spotted a pattern: answer-first structure consistently beats keyword density for AI Overview citation.",
+      "This shift changes how we approach content creation for health and YMYL topics.",
+      "Full breakdown: https://farrukh.top/insights/faq-schema-ai-overviews",
+      "Save this for your next audit → https://farrukh.top/insights/faq-schema-ai-overviews",
+      "What's your take on AI Overviews in health content?"
+    ],
+    "bsky_thread": [
+      "AI Overviews dominate medical queries, rendering thin health content invisible. Want help with SEO, GEO or local search? → https://farrukh.top"
+    ],
+    "linkedin": "With AI Overviews now answering most medical queries, thin health content has become nearly invisible. According to Search Engine Journal's August 12, 2026 report, creating high-performing health and YMYL content in AI Search requires a shift in approach. I've spotted a pattern across recent client audits: an answer-first structure consistently outperforms keyword density for AI Overview citation. This changes how we create content for health and YMYL topics. The key is to focus on providing clear, concise answers that address the user's query directly. Full framework: (link in comments) #AISEO #HealthContent #YMYYL",
+    "facebook": "AI Overviews are changing the game for health and YMYL content. Thin content is no longer visible, and keyword density isn't enough. I've seen a pattern emerge: answer-first structure is consistently beating keyword density for AI Overview citation. This means we need to shift our approach to content creation. We need to focus on providing clear, concise answers that address the user's query directly. Full guide linked below 👇",
+    "instagram": "AI Overviews are making thin health content invisible! 🚫 I've spotted a pattern: answer-first structure beats keyword density for AI Overview citation. 💡 Full breakdown — link in bio #AISEO #HealthContent #YMYYL #ContentCreation",
     "comment": {
       "linkedin": "https://farrukh.top/insights/faq-schema-ai-overviews",
       "facebook": "https://farrukh.top/insights/faq-schema-ai-overviews"
     },
     "matching_page": "https://farrukh.top/insights/faq-schema-ai-overviews"
-  },
-  "draft_1": {
-    "id": "9e647140",
-    "title": "The Metric Most SEOs Are Still Not Measuring In The Age Of AI via @sejournal, @SequinsNsearch",
-    "source": "Search Engine Journal",
-    "url": "https://www.searchenginejournal.com/the-metric-most-seos-are-still-not-measuring-in-the-age-of-ai/584027/",
-    "topic": "AI SEO",
-    "topic_tag": "ai-seo",
-    "citation": "Search Engine Journal's article 'The Metric Most SEOs Are Still Not Measuring In The Age Of AI' published on 2026-08-11",
-    "media": "/media/aiseo-83fe46fb51.png",
-    "x_thread": [
-      "AI answers now influence user choices before they even reach your site.",
-      "Measuring alignment with decision drivers is more crucial than tracking clicks.",
-      "What does this mean for your SEO strategy? Full breakdown: https://farrukh.top/insights/original-data-solo-seo"
-    ],
-    "bsky_thread": [
-      "Just realized how much AI answers shape user decisions before they hit your site. Time to rethink SEO metrics. Full case study: https://farrukh.top/insights/original-data-solo-seo",
-      "Decision drivers over clicks - the new SEO metric to watch. More on this at farrukh.top"
-    ],
-    "linkedin": "AI-driven answers are now influencing user choices before they even reach your website. According to Search Engine Journal's recent article 'The Metric Most SEOs Are Still Not Measuring In The Age Of AI', measuring alignment with decision drivers matters more than measuring the clicks that follow. This shifts the focus of SEO strategies. Full framework: (link in comments) #AISEO #SearchEngineOptimization",
-    "facebook": "AI answers are changing how users make decisions before visiting your site. Measuring alignment with decision drivers is now key. Saved this? Full version is in the comments.",
-    "instagram": "AI answers are shaping user choices before they reach your site! 📊 What's your new SEO metric? Full breakdown — link in bio #AISEO #SearchEngineOptimization",
-    "comment": {
-      "linkedin": "https://farrukh.top/insights/original-data-solo-seo",
-      "facebook": "https://farrukh.top/insights/original-data-solo-seo"
-    },
-    "matching_page": "https://farrukh.top/insights/original-data-solo-seo"
   }
 }
