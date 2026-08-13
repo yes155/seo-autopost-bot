@@ -28,7 +28,9 @@
     "https://nitter.net/semrush/status/2087503115939348736#m",
     "https://www.searchenginejournal.com/the-metric-most-seos-are-still-not-measuring-in-the-age-of-ai/584027/",
     "https://nitter.net/sejournal/status/2087616554955362379#m",
-    "https://nitter.net/rustybrick/status/2087591498573336908#m"
+    "https://nitter.net/rustybrick/status/2087591498573336908#m",
+    "https://www.searchenginejournal.com/how-do-i-know-if-ai-overviews-are-taking-clicks-from-my-site-and-what-can-i-do-about-it-ask-an-seo/583417/",
+    "https://nitter.net/seroundtable/status/2087862293585334538#m"
   ],
   "budgets": {
     "x": {
@@ -39,15 +41,29 @@
     },
     "bsky": {
       "month": "2026-08",
-      "month_count": 26,
+      "month_count": 28,
       "day": "2026-08-13",
-      "day_count": 2
+      "day_count": 4
     }
   },
   "meta": {
-    "last_run": "2026-08-13T08:50:50.985035"
+    "last_run": "2026-08-13T15:29:38.896421"
   },
   "history": [
+    {
+      "platform": "bsky",
+      "text": "Today in SEO | Misconfiguring Cloudflare can hurt your Google ranking and indexing - duh https://www.seroundtable.com/misconfigure-cloudflare-seo-41865.html A signal worth tracking for your content strategy https://nitter.net/seroundtable/status/2087862293585334538#m #SEO #ContentStrategy",
+      "source": "X @seroundtable",
+      "url": "https://nitter.net/seroundtable/status/2087862293585334538#m",
+      "posted_at": "2026-08-13T15:29:38.896432"
+    },
+    {
+      "platform": "bsky",
+      "text": "How Do I Know If AI Overviews Are Taking Clicks From My Site And What Can I Do About It? \u2013 Ask An SEO via @sejournal, @HelenPollitt1 https://www.searchenginejournal.com/how-do-i-know-if-ai-overviews-are-taking-clicks-from-my-site-and-what-can-i-do-about-it-ask-an-seo/583417/",
+      "source": "Search Engine Journal",
+      "url": "https://www.searchenginejournal.com/how-do-i-know-if-ai-overviews-are-taking-clicks-from-my-site-and-what-can-i-do-about-it-ask-an-seo/583417/",
+      "posted_at": "2026-08-13T15:29:37.728752"
+    },
     {
       "platform": "bsky",
       "text": "US court allowing a lawsuit over toxic backlinks to proceed - what implications for AI-SEO? https://farrukh.top/insights/original-data-solo-seo",
@@ -181,6 +197,16 @@
       "platform": "bsky",
       "hook": "us court allowing a lawsuit over toxic backlinks to proceed - what implications for ai-seo",
       "at": "2026-08-13T08:50:50.985068"
+    },
+    {
+      "platform": "bsky",
+      "hook": "how do i know if ai overviews are taking clicks from my site and what can i do about it? \u2013",
+      "at": "2026-08-13T15:29:37.728772"
+    },
+    {
+      "platform": "bsky",
+      "hook": "today in seo | misconfiguring cloudflare can hurt your google ranking and indexing - duh h",
+      "at": "2026-08-13T15:29:38.896449"
     }
   ]
 }
