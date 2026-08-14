@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-08-13T14:26:43.893923",
+  "fetched_at": "2026-08-14T08:44:42.161142",
   "pages": [
     {
       "url": "https://farrukh.top",
@@ -106,6 +106,30 @@
       "path": "case-studies/azuno"
     },
     {
+      "url": "https://farrukh.top/case-studies/armadillo-coffee-roasters",
+      "path": "case-studies/armadillo-coffee-roasters"
+    },
+    {
+      "url": "https://farrukh.top/case-studies/reese-law-centre",
+      "path": "case-studies/reese-law-centre"
+    },
+    {
+      "url": "https://farrukh.top/case-studies/hotel-circa-39",
+      "path": "case-studies/hotel-circa-39"
+    },
+    {
+      "url": "https://farrukh.top/case-studies/swag-pro",
+      "path": "case-studies/swag-pro"
+    },
+    {
+      "url": "https://farrukh.top/case-studies/south-seattle-womens-fitness",
+      "path": "case-studies/south-seattle-womens-fitness"
+    },
+    {
+      "url": "https://farrukh.top/case-studies/simulithic",
+      "path": "case-studies/simulithic"
+    },
+    {
       "url": "https://farrukh.top/locations",
       "path": "locations"
     },
@@ -166,12 +190,24 @@
       "path": "terms"
     },
     {
+      "url": "https://farrukh.top/insights/chatgpt-seo-optimization",
+      "path": "insights/chatgpt-seo-optimization"
+    },
+    {
+      "url": "https://farrukh.top/insights/llms-txt-ai-crawlers",
+      "path": "insights/llms-txt-ai-crawlers"
+    },
+    {
       "url": "https://farrukh.top/insights/geo-measurement-stack",
       "path": "insights/geo-measurement-stack"
     },
     {
       "url": "https://farrukh.top/insights/local-businesses-ai-search",
       "path": "insights/local-businesses-ai-search"
+    },
+    {
+      "url": "https://farrukh.top/insights/us-cities-local-seo-opportunity",
+      "path": "insights/us-cities-local-seo-opportunity"
     },
     {
       "url": "https://farrukh.top/insights/original-data-solo-seo",
@@ -206,6 +242,10 @@
       "path": "insights/entity-first-geo"
     },
     {
+      "url": "https://farrukh.top/insights/topical-map-framework",
+      "path": "insights/topical-map-framework"
+    },
+    {
       "url": "https://farrukh.top/insights/how-to-build-topical-authority-for-ai-seo",
       "path": "insights/how-to-build-topical-authority-for-ai-seo"
     },
@@ -214,36 +254,20 @@
       "path": "insights/faq-schema-ai-overviews"
     },
     {
-      "url": "https://farrukh.top/insights/ins-01",
-      "path": "insights/ins-01"
+      "url": "https://farrukh.top/insights/local-entity-seo-ai-search",
+      "path": "insights/local-entity-seo-ai-search"
     },
     {
-      "url": "https://farrukh.top/insights/ins-02",
-      "path": "insights/ins-02"
+      "url": "https://farrukh.top/insights/geo-chatgpt-search-perplexity",
+      "path": "insights/geo-chatgpt-search-perplexity"
     },
     {
-      "url": "https://farrukh.top/insights/ins-03",
-      "path": "insights/ins-03"
+      "url": "https://farrukh.top/insights/entity-based-content-architecture",
+      "path": "insights/entity-based-content-architecture"
     },
     {
-      "url": "https://farrukh.top/insights/ins-04",
-      "path": "insights/ins-04"
-    },
-    {
-      "url": "https://farrukh.top/insights/ins-05",
-      "path": "insights/ins-05"
-    },
-    {
-      "url": "https://farrukh.top/insights/us-cities-local-seo-opportunity",
-      "path": "insights/us-cities-local-seo-opportunity"
-    },
-    {
-      "url": "https://farrukh.top/insights/chatgpt-seo-optimization",
-      "path": "insights/chatgpt-seo-optimization"
-    },
-    {
-      "url": "https://farrukh.top/insights/llms-txt-ai-crawlers",
-      "path": "insights/llms-txt-ai-crawlers"
+      "url": "https://farrukh.top/insights/schema-strategy-growth-brands",
+      "path": "insights/schema-strategy-growth-brands"
     }
   ]
 }

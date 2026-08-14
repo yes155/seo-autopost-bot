@@ -35,7 +35,9 @@
     "https://www.searchenginejournal.com/how-to-create-health-ymyl-content-that-performs-in-ai-search/584431/",
     "https://www.searchenginejournal.com/the-metric-most-seos-are-still-not-measuring-in-the-age-of-ai/584027/",
     "https://www.searchenginejournal.com/how-do-i-know-if-ai-overviews-are-taking-clicks-from-my-site-and-what-can-i-do-about-it-ask-an-seo/583417/",
-    "https://nitter.net/seroundtable/status/2087862293585334538#m"
+    "https://nitter.net/seroundtable/status/2087862293585334538#m",
+    "https://nitter.net/semrush/status/2087932719267217440#m",
+    "https://www.searchenginejournal.com/ai-overviews-how-freshpet-stands-out-seo-geo/584796/"
   ],
   "budgets": {
     "x": {
@@ -46,15 +48,29 @@
     },
     "bsky": {
       "month": "2026-08",
-      "month_count": 32,
-      "day": "2026-08-13",
-      "day_count": 8
+      "month_count": 34,
+      "day": "2026-08-14",
+      "day_count": 2
     }
   },
   "meta": {
-    "last_run": "2026-08-13T18:00:41.900278"
+    "last_run": "2026-08-14T08:44:50.159375"
   },
   "history": [
+    {
+      "platform": "bsky",
+      "text": "Freshpet's success in AI Overviews shows trust signals are crucial for brand recognition in AI search. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
+      "source": "Search Engine Journal",
+      "url": "https://www.searchenginejournal.com/ai-overviews-how-freshpet-stands-out-seo-geo/584796/",
+      "posted_at": "2026-08-14T08:44:50.159388"
+    },
+    {
+      "platform": "bsky",
+      "text": "Google's new AI search guidance highlights a bigger shift: on-site work is solved, but off-site work is where the recommendation decision sits. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
+      "source": "X @semrush",
+      "url": "https://nitter.net/semrush/status/2087932719267217440#m",
+      "posted_at": "2026-08-14T08:44:48.745869"
+    },
     {
       "platform": "bsky",
       "text": "Schema markup has 0% direct effect on organic SERP positions, per Moz's 10-week controlled study on 29 local business websites. Treat schema as a tool for user experience and clarity, not a standalone ranking tactic.",
@@ -155,7 +171,7 @@
     },
     {
       "platform": "bsky",
-      "text": "Google drew a clear line around AI search optimization: it’s SEO. On May 15, 2026, Google published its official guide, “Optimizing your website for generative AI features on Google Search.” John Mueller announced the release on the Google Sear https://nitter.net/semrush/status/2087503115939348736#m",
+      "text": "Google drew a clear line around AI search optimization: it\u2019s SEO. On May 15, 2026, Google published its official guide, \u201cOptimizing your website for generative AI features on Google Search.\u201d John Mueller announced the release on the Google Sear https://nitter.net/semrush/status/2087503115939348736#m",
       "source": "X @semrush",
       "url": "https://nitter.net/semrush/status/2087503115939348736#m",
       "posted_at": "2026-08-12T23:59:26.818248"
@@ -225,7 +241,7 @@
     },
     {
       "platform": "bsky",
-      "text": "How Do I Know If AI Overviews Are Taking Clicks From My Site And What Can I Do About It? – Ask An SEO via @sejournal, @HelenPollitt1 https://www.searchenginejournal.com/how-do-i-know-if-ai-overviews-are-taking-clicks-from-my-site-and-what-can-i-do-about-it-ask-an-seo/583417/",
+      "text": "How Do I Know If AI Overviews Are Taking Clicks From My Site And What Can I Do About It? \u2013 Ask An SEO via @sejournal, @HelenPollitt1 https://www.searchenginejournal.com/how-do-i-know-if-ai-overviews-are-taking-clicks-from-my-site-and-what-can-i-do-about-it-ask-an-seo/583417/",
       "source": "Search Engine Journal",
       "url": "https://www.searchenginejournal.com/how-do-i-know-if-ai-overviews-are-taking-clicks-from-my-site-and-what-can-i-do-about-it-ask-an-seo/583417/",
       "posted_at": "2026-08-13T15:29:37.728752"
@@ -239,17 +255,29 @@
     },
     {
       "platform": "bsky",
-      "text": "In the age of AI, answer-first structure beats keyword density for AI Overview citation. Want help with SEO, GEO or local search? → https://farrukh.top",
+      "text": "In the age of AI, answer-first structure beats keyword density for AI Overview citation. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
       "source": "Search Engine Journal",
       "url": "https://www.searchenginejournal.com/the-metric-most-seos-are-still-not-measuring-in-the-age-of-ai/584027/",
       "posted_at": "2026-08-13T16:00:58.509437"
     },
     {
       "platform": "bsky",
-      "text": "Stable rankings, stable impressions, but falling CTR? AI Overviews might be taking your clicks. Want help with SEO, GEO or local search? → https://farrukh.top",
+      "text": "Stable rankings, stable impressions, but falling CTR? AI Overviews might be taking your clicks. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
       "source": "Search Engine Journal",
       "url": "https://www.searchenginejournal.com/how-do-i-know-if-ai-overviews-are-taking-clicks-from-my-site-and-what-can-i-do-about-it-ask-an-seo/583417/",
       "posted_at": "2026-08-13T18:00:41.900337"
+    }
+  ],
+  "hooks": [
+    {
+      "platform": "bsky",
+      "hook": "google's new ai search guidance highlights a bigger shift: on-site work is solved, but off",
+      "at": "2026-08-14T08:44:48.745887"
+    },
+    {
+      "platform": "bsky",
+      "hook": "freshpet's success in ai overviews shows trust signals are crucial for brand recognition i",
+      "at": "2026-08-14T08:44:50.159405"
     }
   ]
 }
