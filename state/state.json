@@ -37,7 +37,9 @@
     "https://www.searchenginejournal.com/how-do-i-know-if-ai-overviews-are-taking-clicks-from-my-site-and-what-can-i-do-about-it-ask-an-seo/583417/",
     "https://nitter.net/seroundtable/status/2087862293585334538#m",
     "https://nitter.net/semrush/status/2087932719267217440#m",
-    "https://www.searchenginejournal.com/ai-overviews-how-freshpet-stands-out-seo-geo/584796/"
+    "https://www.searchenginejournal.com/ai-overviews-how-freshpet-stands-out-seo-geo/584796/",
+    "https://nitter.net/seroundtable/status/2088234811496264147#m",
+    "https://nitter.net/sejournal/status/2087857828564209775#m"
   ],
   "budgets": {
     "x": {
@@ -48,15 +50,29 @@
     },
     "bsky": {
       "month": "2026-08",
-      "month_count": 34,
+      "month_count": 36,
       "day": "2026-08-14",
-      "day_count": 2
+      "day_count": 4
     }
   },
   "meta": {
-    "last_run": "2026-08-14T08:44:50.159375"
+    "last_run": "2026-08-14T15:13:51.317367"
   },
   "history": [
+    {
+      "platform": "bsky",
+      "text": "Freshpet's AI Overviews are a game-changer for SEO & GEO. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
+      "source": "X @sejournal",
+      "url": "https://nitter.net/sejournal/status/2087857828564209775#m",
+      "posted_at": "2026-08-14T15:13:51.317380"
+    },
+    {
+      "platform": "bsky",
+      "text": "Google's testing AI local packs, increasing search ranking volatility. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
+      "source": "X @seroundtable",
+      "url": "https://nitter.net/seroundtable/status/2088234811496264147#m",
+      "posted_at": "2026-08-14T15:13:50.436128"
+    },
     {
       "platform": "bsky",
       "text": "Freshpet's success in AI Overviews shows trust signals are crucial for brand recognition in AI search. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
@@ -278,6 +294,16 @@
       "platform": "bsky",
       "hook": "freshpet's success in ai overviews shows trust signals are crucial for brand recognition i",
       "at": "2026-08-14T08:44:50.159405"
+    },
+    {
+      "platform": "bsky",
+      "hook": "google's testing ai local packs, increasing search ranking volatility. want help with seo,",
+      "at": "2026-08-14T15:13:50.436147"
+    },
+    {
+      "platform": "bsky",
+      "hook": "freshpet's ai overviews are a game-changer for seo & geo. want help with seo, geo or local",
+      "at": "2026-08-14T15:13:51.317400"
     }
   ]
 }
