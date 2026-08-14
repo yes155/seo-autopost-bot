@@ -47,10 +47,8 @@ def _kv_get(key):
         import requests
 
         r = requests.get(f"{KV_URL}/get/{key}", headers={"Authorization": f"Bearer {KV_TOKEN}"}, timeout=10)
-        if r.ok:
-            data = r.json().get("result")
-            if data:
-                return json.loads(data)
+        if r.ok and r.json().get("result"):
+            return json.loads(r.json()["result"])
     return _memory.get(key)
 
 
@@ -60,8 +58,8 @@ def _kv_set(key, value):
 
         requests.post(
             f"{KV_URL}/set/{key}",
-            json={"value": json.dumps(value)},
-            headers={"Authorization": f"Bearer {KV_TOKEN}"},
+            data=json.dumps(value),
+            headers={"Authorization": f"Bearer {KV_TOKEN}", "Content-Type": "application/json"},
             timeout=10,
         )
     else:
