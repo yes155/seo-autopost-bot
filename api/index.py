@@ -121,7 +121,11 @@ def preview():
             n = min(int(n), 3)
         except ValueError:
             n = 1
-        planned = pipeline.prepare(CONFIG, count=n)
+        seen_extra = _kv_get("seen_extra") or []
+        planned = pipeline.prepare(CONFIG, count=n, extra_seen=seen_extra, persist=False)
+        used = [p["item"].url for p in planned if p.get("item")]
+        if used:
+            _kv_set("seen_extra", list(dict.fromkeys(list(seen_extra) + used)))
         items = [_planned_to_item(p) for p in planned]
         drafts = {f"draft_{i}": it for i, it in enumerate(items)}
         merged = _kv_get("drafts") or {}

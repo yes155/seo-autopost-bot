@@ -72,10 +72,18 @@ def _cta_for(topic_name, matching_page, brand):
     return f"Want help with SEO, GEO or local search? \u2192 {website}"
 
 
-def prepare(config_path, count=1):
-    """Generate planned posts without posting anything. Returns list of dicts."""
+def prepare(config_path, count=1, extra_seen=(), persist=True):
+    """Generate planned posts without posting anything. Returns list of dicts.
+
+    extra_seen: iterable of URLs to treat as already generated (used by stateless
+    hosts like Vercel where the state file is a read-only snapshot).
+    persist: when False, do not write the state file (stateless hosts persist
+    via their own store).
+    """
     config = load_config(config_path)
     state = State(config["outputs"]["state_file"])
+    for url in extra_seen:
+        state.mark_seen(url)
     topics = config["topics"]
     prompt = ghostwriter.load_prompt(config["outputs"]["ghostwriter_prompt"])
     user_template = ghostwriter.load_prompt(config["outputs"]["ghostwriter_user_prompt"])
@@ -98,45 +106,44 @@ def prepare(config_path, count=1):
             matching_page=matching_page,
         )
         if ghost is None:
-            pass
-        elif ghost.get("status") != "ready" or not ghost.get("threads"):
+            continue
+        if ghost.get("status") != "ready" or not ghost.get("threads"):
             state.mark_seen(item.url)
             continue
-        else:
-            threads = ghost.get("threads") or {}
-            x_thread = [t.strip() for t in threads.get("x", []) if t and t.strip()][:7]
-            bsky_thread = [t.strip() for t in threads.get("bsky", []) if t and t.strip()][:3]
-            if not x_thread:
-                state.mark_seen(item.url)
-                continue
-            tag_topic = _topic_for_tag(ghost.get("topic_tag"), topics)
-            if tag_topic:
-                topic = tag_topic
-            post.thread = x_thread
-            post.bsky_thread = bsky_thread or x_thread[:1]
-            post.source_citation = ghost.get("source_citation")
-            post.topic_tag = ghost.get("topic_tag")
-            for platform, limit in (("x", 280), ("bsky", 300), ("linkedin", 1500)):
-                pool = x_thread if platform == "x" else bsky_thread or x_thread[:1]
-                first = pool[0]
-                link = item.url if any(item.url in t for t in pool) else None
-                post.text[platform] = _fit_thread_text(first, limit, link)
-            site_url = config["brand"].get("website", "https://farrukh.top")
-            if site_url not in post.text.get("bsky", ""):
-                bsky_text = f"{post.text.get('bsky', '')}\n\n{site_url}".strip()
-                post.text["bsky"] = _fit_thread_text(bsky_text, 300, site_url)
-            post.longform = {
-                "linkedin": threads.get("linkedin", "").strip(),
-                "facebook": threads.get("facebook", "").strip(),
-                "instagram": threads.get("instagram", "").strip(),
-            }
-            # Global Rule 2: no raw external link in FB/LinkedIn body — link goes in first comment.
-            post.longform["linkedin"] = _strip_urls(post.longform["linkedin"])
-            post.longform["facebook"] = _strip_urls(post.longform["facebook"])
-            post.text["facebook"] = post.longform["facebook"] or post.text["linkedin"]
-            post.text["instagram"] = post.longform["instagram"] or post.text["linkedin"]
-            comment_url = matching_page or config["brand"].get("website", "https://farrukh.top")
-            post.comment = {"linkedin": comment_url, "facebook": comment_url}
+        threads = ghost.get("threads") or {}
+        x_thread = [t.strip() for t in threads.get("x", []) if t and t.strip()][:7]
+        bsky_thread = [t.strip() for t in threads.get("bsky", []) if t and t.strip()][:3]
+        if not x_thread:
+            state.mark_seen(item.url)
+            continue
+        tag_topic = _topic_for_tag(ghost.get("topic_tag"), topics)
+        if tag_topic:
+            topic = tag_topic
+        post.thread = x_thread
+        post.bsky_thread = bsky_thread or x_thread[:1]
+        post.source_citation = ghost.get("source_citation")
+        post.topic_tag = ghost.get("topic_tag")
+        for platform, limit in (("x", 280), ("bsky", 300), ("linkedin", 1500)):
+            pool = x_thread if platform == "x" else bsky_thread or x_thread[:1]
+            first = pool[0]
+            link = item.url if any(item.url in t for t in pool) else None
+            post.text[platform] = _fit_thread_text(first, limit, link)
+        site_url = config["brand"].get("website", "https://farrukh.top")
+        if site_url not in post.text.get("bsky", ""):
+            bsky_text = f"{post.text.get('bsky', '')}\n\n{site_url}".strip()
+            post.text["bsky"] = _fit_thread_text(bsky_text, 300, site_url)
+        post.longform = {
+            "linkedin": threads.get("linkedin", "").strip(),
+            "facebook": threads.get("facebook", "").strip(),
+            "instagram": threads.get("instagram", "").strip(),
+        }
+        # Global Rule 2: no raw external link in FB/LinkedIn body — link goes in first comment.
+        post.longform["linkedin"] = _strip_urls(post.longform["linkedin"])
+        post.longform["facebook"] = _strip_urls(post.longform["facebook"])
+        post.text["facebook"] = post.longform["facebook"] or post.text["linkedin"]
+        post.text["instagram"] = post.longform["instagram"] or post.text["linkedin"]
+        comment_url = matching_page or config["brand"].get("website", "https://farrukh.top")
+        post.comment = {"linkedin": comment_url, "facebook": comment_url}
 
         topic_name = topic["name"] if topic and topic.get("name") in TOPIC_PACK else "seo"
         media_path = _media_path(config, topic_name, item)
@@ -156,7 +163,10 @@ def prepare(config_path, count=1):
                 "matching_page": matching_page,
             }
         )
+        state.mark_seen(item.url)
         selected += 1
+    if persist:
+        state.save()
     return planned
 
 
@@ -165,7 +175,7 @@ def run(config_path, dry_run=False, only=None, count=1):
     state = State(config["outputs"]["state_file"])
     posters = build_posters(config)
 
-    planned = prepare(config_path, count=count)
+    planned = prepare(config_path, count=count, persist=not dry_run)
     results = []
     notices = []
     for planned_post in planned:

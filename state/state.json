@@ -38,8 +38,13 @@
     "https://nitter.net/seroundtable/status/2087862293585334538#m",
     "https://nitter.net/semrush/status/2087932719267217440#m",
     "https://www.searchenginejournal.com/ai-overviews-how-freshpet-stands-out-seo-geo/584796/",
+    "https://nitter.net/sejournal/status/2087857828564209775#m",
+    "https://nitter.net/rustybrick/status/2087962639078973848#m",
+    "https://nitter.net/rustybrick/status/2087902367601619037#m",
     "https://nitter.net/seroundtable/status/2088234811496264147#m",
-    "https://nitter.net/sejournal/status/2087857828564209775#m"
+    "https://nitter.net/rustybrick/status/2088340126434832617#m",
+    "https://nitter.net/rustybrick/status/2088279855007703302#m",
+    "https://nitter.net/rustybrick/status/2088234303905726624#m"
   ],
   "budgets": {
     "x": {
@@ -50,42 +55,77 @@
     },
     "bsky": {
       "month": "2026-08",
-      "month_count": 36,
-      "day": "2026-08-14",
-      "day_count": 4
+      "month_count": 41,
+      "day": "2026-08-15",
+      "day_count": 3
     }
   },
   "meta": {
-    "last_run": "2026-08-14T15:13:51.317367"
+    "last_run": "2026-08-15T12:01:27.136631"
   },
   "history": [
     {
       "platform": "bsky",
-      "text": "Freshpet's AI Overviews are a game-changer for SEO & GEO. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
-      "source": "X @sejournal",
-      "url": "https://nitter.net/sejournal/status/2087857828564209775#m",
-      "posted_at": "2026-08-14T15:13:51.317380"
+      "text": "Google AI Home Page Test and AI Local Pack Slop are causing search ranking volatility. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
+      "source": "X @rustybrick",
+      "url": "https://nitter.net/rustybrick/status/2088234303905726624#m",
+      "posted_at": "2026-08-15T12:01:27.136651"
     },
     {
       "platform": "bsky",
-      "text": "Google's testing AI local packs, increasing search ranking volatility. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
+      "text": "Google AI Home Page Test is live. Local search just got more complex. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
+      "source": "X @rustybrick",
+      "url": "https://nitter.net/rustybrick/status/2088279855007703302#m",
+      "posted_at": "2026-08-15T11:58:14.623760"
+    },
+    {
+      "platform": "bsky",
+      "text": "Google's AI home page test and local pack 'slop' mean one thing for Local SEO: relevance is king. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
+      "source": "X @rustybrick",
+      "url": "https://nitter.net/rustybrick/status/2088340126434832617#m",
+      "posted_at": "2026-08-15T11:57:44.513871"
+    },
+    {
+      "platform": "bsky",
+      "text": "Google AI Home Page test is live. Local SEO implications? Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
       "source": "X @seroundtable",
       "url": "https://nitter.net/seroundtable/status/2088234811496264147#m",
-      "posted_at": "2026-08-14T15:13:50.436128"
+      "posted_at": "2026-08-14T18:00:29.448314"
     },
     {
       "platform": "bsky",
-      "text": "Freshpet's success in AI Overviews shows trust signals are crucial for brand recognition in AI search. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
+      "text": "Misconfiguring Cloudflare hurts Google ranking and indexing. In AI SEO, this means less chance of AI Overview citation. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
+      "source": "X @rustybrick",
+      "url": "https://nitter.net/rustybrick/status/2087902367601619037#m",
+      "posted_at": "2026-08-14T16:03:10.006680"
+    },
+    {
+      "platform": "bsky",
+      "text": "Misconfiguring Cloudflare can hurt your Google ranking and indexing. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
+      "source": "X @rustybrick",
+      "url": "https://nitter.net/rustybrick/status/2087962639078973848#m",
+      "posted_at": "2026-08-14T16:02:53.358792"
+    },
+    {
+      "platform": "bsky",
+      "text": "Freshpet's AI Overviews success in SEO & GEO is due to answer-first structure, not keyword density. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
+      "source": "X @sejournal",
+      "url": "https://nitter.net/sejournal/status/2087857828564209775#m",
+      "posted_at": "2026-08-14T12:33:16.451499"
+    },
+    {
+      "platform": "bsky",
+      "text": "Freshpet's success in AI Overviews highlights the importance of trust signals in AI search, as seen in @sejournal's August 13, 2026 report.\n\nhttps://farrukh.top",
       "source": "Search Engine Journal",
       "url": "https://www.searchenginejournal.com/ai-overviews-how-freshpet-stands-out-seo-geo/584796/",
-      "posted_at": "2026-08-14T08:44:50.159388"
+      "posted_at": "2026-08-14T12:32:43.664413"
     },
     {
       "platform": "bsky",
       "text": "Google's new AI search guidance highlights a bigger shift: on-site work is solved, but off-site work is where the recommendation decision sits. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
       "source": "X @semrush",
       "url": "https://nitter.net/semrush/status/2087932719267217440#m",
-      "posted_at": "2026-08-14T08:44:48.745869"
+      "posted_at": "2026-08-14T12:32:04.508001"
     },
     {
       "platform": "bsky",
@@ -288,22 +328,47 @@
     {
       "platform": "bsky",
       "hook": "google's new ai search guidance highlights a bigger shift: on-site work is solved, but off",
-      "at": "2026-08-14T08:44:48.745887"
+      "at": "2026-08-14T12:32:04.508039"
     },
     {
       "platform": "bsky",
-      "hook": "freshpet's success in ai overviews shows trust signals are crucial for brand recognition i",
-      "at": "2026-08-14T08:44:50.159405"
+      "hook": "freshpet's success in ai overviews highlights the importance of trust signals in ai search",
+      "at": "2026-08-14T12:32:43.664452"
     },
     {
       "platform": "bsky",
-      "hook": "google's testing ai local packs, increasing search ranking volatility. want help with seo,",
-      "at": "2026-08-14T15:13:50.436147"
+      "hook": "freshpet's ai overviews success in seo & geo is due to answer-first structure, not keyword",
+      "at": "2026-08-14T12:33:16.451534"
     },
     {
       "platform": "bsky",
-      "hook": "freshpet's ai overviews are a game-changer for seo & geo. want help with seo, geo or local",
-      "at": "2026-08-14T15:13:51.317400"
+      "hook": "misconfiguring cloudflare can hurt your google ranking and indexing. want help with seo, g",
+      "at": "2026-08-14T16:02:53.358823"
+    },
+    {
+      "platform": "bsky",
+      "hook": "misconfiguring cloudflare hurts google ranking and indexing. in ai seo, this means less ch",
+      "at": "2026-08-14T16:03:10.006769"
+    },
+    {
+      "platform": "bsky",
+      "hook": "google ai home page test is live. local seo implications? want help with seo, geo or local",
+      "at": "2026-08-14T18:00:29.448408"
+    },
+    {
+      "platform": "bsky",
+      "hook": "google's ai home page test and local pack 'slop' mean one thing for local seo: relevance i",
+      "at": "2026-08-15T11:57:44.513934"
+    },
+    {
+      "platform": "bsky",
+      "hook": "google ai home page test is live. local search just got more complex. want help with seo, ",
+      "at": "2026-08-15T11:58:14.623811"
+    },
+    {
+      "platform": "bsky",
+      "hook": "google ai home page test and ai local pack slop are causing search ranking volatility. wan",
+      "at": "2026-08-15T12:01:27.136693"
     }
   ]
 }
