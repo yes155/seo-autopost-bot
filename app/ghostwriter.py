@@ -66,7 +66,7 @@ def _endpoint():
     return base.rstrip("/") + "/chat/completions"
 
 
-def generate(item, system_template, user_template, topic_category="", practitioner_note="", matching_page=None):
+def generate(item, system_template, user_template, topic_category="", practitioner_note="", matching_page=None, platforms=None):
     api_key = os.getenv("OPENAI_API_KEY")
     if not api_key:
         return None
@@ -75,6 +75,13 @@ def generate(item, system_template, user_template, topic_category="", practition
         user_template, item, topic_category=topic_category, practitioner_note=practitioner_note,
         matching_page=matching_page,
     )
+    if platforms:
+        keep = [p for p in ("x", "bsky", "linkedin", "facebook", "instagram") if p in platforms]
+        if keep:
+            user = (
+                f"{user}\n\nGenerate content for ONLY these platforms: {', '.join(keep)}. "
+                f"Do NOT output any other platform. If a platform is not listed, omit it from the threads object."
+            )
     _print(f"[ghostwriter] source: {item.title} | {item.source} | {item.url}")
     _print(f"[ghostwriter] SOURCE_MATERIAL:\n{build_source_material(item)}")
     import time as _time
@@ -95,7 +102,7 @@ def generate(item, system_template, user_template, topic_category="", practition
                         {"role": "user", "content": user},
                     ],
                     "temperature": 0.6,
-                    "max_tokens": 2000,
+                    "max_tokens": 700 if platforms else 2000,
                 },
                 timeout=30,
             )

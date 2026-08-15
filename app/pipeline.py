@@ -72,13 +72,15 @@ def _cta_for(topic_name, matching_page, brand):
     return f"Want help with SEO, GEO or local search? \u2192 {website}"
 
 
-def prepare(config_path, count=1, extra_seen=(), persist=True):
+def prepare(config_path, count=1, extra_seen=(), persist=True, platforms=None):
     """Generate planned posts without posting anything. Returns list of dicts.
 
     extra_seen: iterable of URLs to treat as already generated (used by stateless
     hosts like Vercel where the state file is a read-only snapshot).
     persist: when False, do not write the state file (stateless hosts persist
     via their own store).
+    platforms: subset of ("x","bsky","linkedin","facebook","instagram") to
+    generate content for. None generates all. Reduces token usage.
     """
     config = load_config(config_path)
     state = State(config["outputs"]["state_file"])
@@ -103,7 +105,7 @@ def prepare(config_path, count=1, extra_seen=(), persist=True):
         ghost = ghostwriter.generate(
             item, prompt, user_template,
             topic_category=topic_category, practitioner_note=practitioner_note,
-            matching_page=matching_page,
+            matching_page=matching_page, platforms=platforms,
         )
         if ghost is None:
             continue
@@ -113,7 +115,12 @@ def prepare(config_path, count=1, extra_seen=(), persist=True):
         threads = ghost.get("threads") or {}
         x_thread = [t.strip() for t in threads.get("x", []) if t and t.strip()][:7]
         bsky_thread = [t.strip() for t in threads.get("bsky", []) if t and t.strip()][:3]
-        if not x_thread:
+        if platforms and "x" not in platforms:
+            if not bsky_thread:
+                state.mark_seen(item.url)
+                continue
+            x_thread = []
+        elif not x_thread:
             state.mark_seen(item.url)
             continue
         tag_topic = _topic_for_tag(ghost.get("topic_tag"), topics)
@@ -125,6 +132,8 @@ def prepare(config_path, count=1, extra_seen=(), persist=True):
         post.topic_tag = ghost.get("topic_tag")
         for platform, limit in (("x", 280), ("bsky", 300), ("linkedin", 1500)):
             pool = x_thread if platform == "x" else bsky_thread or x_thread[:1]
+            if not pool:
+                continue
             first = pool[0]
             link = item.url if any(item.url in t for t in pool) else None
             post.text[platform] = _fit_thread_text(first, limit, link)
@@ -140,8 +149,8 @@ def prepare(config_path, count=1, extra_seen=(), persist=True):
         # Global Rule 2: no raw external link in FB/LinkedIn body — link goes in first comment.
         post.longform["linkedin"] = _strip_urls(post.longform["linkedin"])
         post.longform["facebook"] = _strip_urls(post.longform["facebook"])
-        post.text["facebook"] = post.longform["facebook"] or post.text["linkedin"]
-        post.text["instagram"] = post.longform["instagram"] or post.text["linkedin"]
+        post.text["facebook"] = post.longform["facebook"] or post.text.get("linkedin", "")
+        post.text["instagram"] = post.longform["instagram"] or post.text.get("linkedin", "")
         comment_url = matching_page or config["brand"].get("website", "https://farrukh.top")
         post.comment = {"linkedin": comment_url, "facebook": comment_url}
 
@@ -175,7 +184,7 @@ def run(config_path, dry_run=False, only=None, count=1):
     state = State(config["outputs"]["state_file"])
     posters = build_posters(config)
 
-    planned = prepare(config_path, count=count, persist=not dry_run)
+    planned = prepare(config_path, count=count, persist=not dry_run, platforms=only)
     results = []
     notices = []
     for planned_post in planned:
