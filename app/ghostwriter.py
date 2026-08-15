@@ -1,4 +1,4 @@
-﻿import json
+import json
 import os
 import re
 import sys
@@ -77,51 +77,71 @@ def generate(item, system_template, user_template, topic_category="", practition
     )
     _print(f"[ghostwriter] source: {item.title} | {item.source} | {item.url}")
     _print(f"[ghostwriter] SOURCE_MATERIAL:\n{build_source_material(item)}")
-    try:
-        resp = requests.post(
-            _endpoint(),
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
-                "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user},
-                ],
-                "temperature": 0.6,
-                "max_tokens": 2000,
-            },
-            timeout=90,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        content = data["choices"][0]["message"]["content"]
-        parsed = _extract_json(content)
-        if isinstance(parsed, dict):
-            threads = parsed.get("threads") or {}
-            total = sum(len(v) for v in threads.values() if isinstance(v, list)) + sum(
-                1 for v in threads.values() if isinstance(v, str) and v
+    import time as _time
+
+    last_exc = None
+    for attempt in range(4):
+        try:
+            resp = requests.post(
+                _endpoint(),
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": user},
+                    ],
+                    "temperature": 0.6,
+                    "max_tokens": 2000,
+                },
+                timeout=30,
             )
-            _print(f"[ghostwriter] generated ({total} platform pieces, "
-                   f"status={parsed.get('status')}):")
-            for platform in ("x", "bsky", "linkedin", "facebook", "instagram"):
-                val = threads.get(platform)
-                if not val:
-                    continue
-                if isinstance(val, list):
-                    for i, part in enumerate(val, 1):
-                        _print(f"[ghostwriter]   {platform} part {i}: {part}")
-                else:
-                    _print(f"[ghostwriter]   {platform}: {val}")
-            return parsed
-        _print("[ghostwriter] WARNING: model returned non-JSON, first 500 chars: "
-               + content[:500])
-        return None
-    except Exception as exc:
-        _print(f"[ghostwriter] API error: {type(exc).__name__}: {exc}")
-        return None
+            if resp.status_code == 429 and attempt < 2:
+                _print(f"[ghostwriter] rate limited (429), retry {attempt + 1}/2 in {2 ** attempt * 2}s")
+                _time.sleep(2 ** attempt * 2)
+                continue
+            resp.raise_for_status()
+            data = resp.json()
+            content = data["choices"][0]["message"]["content"]
+            parsed = _extract_json(content)
+            if isinstance(parsed, dict):
+                threads = parsed.get("threads") or {}
+                total = sum(len(v) for v in threads.values() if isinstance(v, list)) + sum(
+                    1 for v in threads.values() if isinstance(v, str) and v
+                )
+                _print(f"[ghostwriter] generated ({total} platform pieces, "
+                       f"status={parsed.get('status')}):")
+                for platform in ("x", "bsky", "linkedin", "facebook", "instagram"):
+                    val = threads.get(platform)
+                    if not val:
+                        continue
+                    if isinstance(val, list):
+                        for i, part in enumerate(val, 1):
+                            _print(f"[ghostwriter]   {platform} part {i}: {part}")
+                    else:
+                        _print(f"[ghostwriter]   {platform}: {val}")
+                return parsed
+            _print("[ghostwriter] WARNING: model returned non-JSON, first 500 chars: "
+                   + content[:500])
+            return None
+        except requests.HTTPError as exc:
+            last_exc = exc
+            if getattr(exc.response, "status_code", None) == 429 and attempt < 2:
+                _print(f"[ghostwriter] rate limited (429), retry {attempt + 1}/2 in {2 ** attempt * 2}s")
+                _time.sleep(2 ** attempt * 2)
+                continue
+            _print(f"[ghostwriter] API error: {type(exc).__name__}: {exc}")
+            return None
+        except Exception as exc:
+            last_exc = exc
+            _print(f"[ghostwriter] API error: {type(exc).__name__}: {exc}")
+            return None
+    if last_exc:
+        _print(f"[ghostwriter] API error after retries: {type(last_exc).__name__}: {last_exc}")
+    return None
 
 
 def fits(text, limit):

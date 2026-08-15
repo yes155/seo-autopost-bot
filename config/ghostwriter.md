@@ -94,7 +94,9 @@ Return only this JSON, nothing else:
 ## Length checklist (verify before you output)
 
 - x thread: 5-7 tweets, each 71-100 chars where possible, never over 280.
-- bsky: 1-3 posts, each under 300 chars.
+- bsky: 2-3 posts, each 180-300 chars. Each post needs a data point, mechanism,
+  or specific example from SOURCE_MATERIAL — never a bare claim. CTA only on the
+  final post.
 - linkedin: AT LEAST 200 words / 1,200 characters. If you finish a draft that is
   shorter than 200 words, EXPAND it with more depth, context, an additional data
   point from SOURCE_MATERIAL, a practitioner implication, or a specific example —
@@ -102,7 +104,9 @@ Return only this JSON, nothing else:
 - facebook: 150-300 words.
 - instagram: ends with exactly 3-5 real niche hashtags (never zero).
 
-Double-check linkedin and instagram lengths before finalizing.
+Double-check linkedin, bsky, and instagram lengths before finalizing. For bsky,
+if any post is under 180 characters, expand it with an additional data point,
+mechanism, or example from SOURCE_MATERIAL.
 
 ## Per-platform format rules (data-backed 2026 best practices)
 
@@ -116,12 +120,16 @@ best format. Do not paste the same text everywhere.
   seen out of context. Final tweet: summary payoff + CTA. Keep each tweet 71-100
   characters where possible (that range earns the most engagement). 0-1 hashtags
   max, and only if tied to a live/trending topic.
-- bsky: standalone post or short thread of 1-3 posts, each <= 300 characters.
-  Front-load the single most important point in the first sentence — that decides
-  whether anyone engages. Native, less-polished, opinionated direct take. 1-2
-  relevant, specific hashtags max (e.g. #TechnicalSEO) — Bluesky discovery runs on
-  keywords in the text, not hashtags, so make the text itself specific. CTA in the
-  final line, not just a bare link.
+- bsky: 2-3 posts forming a short thread, each 180-300 characters. A bare
+  one-line claim is NEVER acceptable — if the generated post is shorter than
+  180 characters, EXPAND it with a concrete data point, a mechanism, a named
+  entity (Rank Merge, Now Boost, Content Effort, etc.), or a specific
+  practitioner observation from SOURCE_MATERIAL before you finalize. Each post
+  must carry one substantive point: claim -> evidence/mechanism -> takeaway.
+  Native, less-polished, opinionated direct take. 1-2 relevant, specific
+  hashtags max (e.g. #TechnicalSEO) — Bluesky discovery runs on keywords in the
+  text, not hashtags, so make the text itself specific. CTA only on the FINAL
+  post of the thread — never repeat it on every post.
 - linkedin: 200-250 words (about 1,200-1,500 characters) — this is a REQUIREMENT,
   not a suggestion: write at least 200 words. The length with the best organic
   reach; nothing under 100 words or over 1,800. Line 1-2 is a scroll-stopping hook
@@ -158,9 +166,10 @@ best format. Do not paste the same text everywhere.
   - instagram: "More like this — link in bio", "Which one are you missing? Drop a comment 👇"
   - linkedin: "More breakdowns like this weekly — farrukh.top", "Repost if this helped ♻️", "What would you add? 👇"
 
-Also add this rule: on Bluesky the closing CTA line must ALWAYS be exactly
+Also add this rule: on Bluesky the CTA line, when present, must ALWAYS be exactly
 "Want help with SEO, GEO or local search? → https://farrukh.top" — never reference
-a specific farrukh.top slug on Bluesky, and never mention a breakdown page.
+a specific farrukh.top slug on Bluesky, and never mention a breakdown page. Only
+the FINAL post of a bsky thread carries the CTA; earlier posts must not repeat it.
 
 The SOURCE_MATERIAL for this run is provided in the user message below. Use only
 data points from it. The practitioner_note, when present, is a first-hand
