@@ -94,7 +94,7 @@ Return only this JSON, nothing else:
 ## Length checklist (verify before you output)
 
 - x thread: 5-7 tweets, each 71-100 chars where possible, never over 280.
-- bsky: 2-3 posts, each 180-300 chars. Each post needs a data point, mechanism,
+- bsky: 2-3 posts, each 250-290 chars. Each post needs a data point, mechanism,
   or specific example from SOURCE_MATERIAL — never a bare claim. CTA only on the
   final post.
 - linkedin: AT LEAST 200 words / 1,200 characters. If you finish a draft that is
@@ -105,7 +105,7 @@ Return only this JSON, nothing else:
 - instagram: ends with exactly 3-5 real niche hashtags (never zero).
 
 Double-check linkedin, bsky, and instagram lengths before finalizing. For bsky,
-if any post is under 180 characters, expand it with an additional data point,
+if any post is under 250 characters, expand it with an additional data point,
 mechanism, or example from SOURCE_MATERIAL.
 
 ## Per-platform format rules (data-backed 2026 best practices)
@@ -120,9 +120,9 @@ best format. Do not paste the same text everywhere.
   seen out of context. Final tweet: summary payoff + CTA. Keep each tweet 71-100
   characters where possible (that range earns the most engagement). 0-1 hashtags
   max, and only if tied to a live/trending topic.
-- bsky: 2-3 posts forming a short thread, each 180-300 characters. A bare
+- bsky: 2-3 posts forming a short thread, each 250-290 characters. A bare
   one-line claim is NEVER acceptable — if the generated post is shorter than
-  180 characters, EXPAND it with a concrete data point, a mechanism, a named
+  250 characters, EXPAND it with a concrete data point, a mechanism, a named
   entity (Rank Merge, Now Boost, Content Effort, etc.), or a specific
   practitioner observation from SOURCE_MATERIAL before you finalize. Each post
   must carry one substantive point: claim -> evidence/mechanism -> takeaway.
