@@ -48,7 +48,9 @@
     "https://nitter.net/CyrusShepard/status/2087951788028924225#m",
     "https://nitter.net/Marie_Haynes/status/2088328718494085528#m",
     "https://www.searchenginejournal.com/seo-pulse-chatgpts-index-ga-benchmarks-google-refiles-complaint/585748/",
-    "https://neilpatel.com/blog/google-search-becoming-ai-search/"
+    "https://neilpatel.com/blog/google-search-becoming-ai-search/",
+    "https://nitter.net/sejournal/status/2088989155124511184#m",
+    "https://www.searchenginejournal.com/the-geo-trust-gap-seos-want-the-data-but-not-the-platforms-selling-it/585161/"
   ],
   "budgets": {
     "x": {
@@ -59,15 +61,29 @@
     },
     "bsky": {
       "month": "2026-08",
-      "month_count": 45,
+      "month_count": 47,
       "day": "2026-08-16",
-      "day_count": 2
+      "day_count": 4
     }
   },
   "meta": {
-    "last_run": "2026-08-16T07:54:22.351337"
+    "last_run": "2026-08-16T14:46:44.961125"
   },
   "history": [
+    {
+      "platform": "bsky",
+      "text": "The GEO trust gap is real: SEOs want AI visibility data, but don't trust the platforms selling it. Per Search Engine Journal's report, what's blocking the category is trust issues.\n\nhttps://farrukh.top",
+      "source": "Search Engine Journal",
+      "url": "https://www.searchenginejournal.com/the-geo-trust-gap-seos-want-the-data-but-not-the-platforms-selling-it/585161/",
+      "posted_at": "2026-08-16T14:46:44.961137"
+    },
+    {
+      "platform": "bsky",
+      "text": "Creating Health & YMYL content that performs in AI Search is all about understanding AI crawlers. SEJournal's recent report highlights the importance of this. Want help with SEO, GEO or local search? \u2192 https://farrukh.top",
+      "source": "X @sejournal",
+      "url": "https://nitter.net/sejournal/status/2088989155124511184#m",
+      "posted_at": "2026-08-16T14:46:43.307138"
+    },
     {
       "platform": "bsky",
       "text": "Google I/O 2026: Search VP Liz Reid says Google Search is now AI Search. This isn't a product update, it's a fundamental change. For marketers, the implications are significant. #AIseo\n\nhttps://farrukh.top",
@@ -421,6 +437,16 @@
       "platform": "bsky",
       "hook": "google i/o 2026: search vp liz reid says google search is now ai search. this isn't a prod",
       "at": "2026-08-16T07:54:22.351371"
+    },
+    {
+      "platform": "bsky",
+      "hook": "creating health & ymyl content that performs in ai search is all about understanding ai cr",
+      "at": "2026-08-16T14:46:43.307160"
+    },
+    {
+      "platform": "bsky",
+      "hook": "the geo trust gap is real: seos want ai visibility data, but don't trust the platforms sel",
+      "at": "2026-08-16T14:46:44.961160"
     }
   ]
 }
