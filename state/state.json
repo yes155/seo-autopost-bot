@@ -46,7 +46,9 @@
     "https://nitter.net/rustybrick/status/2088279855007703302#m",
     "https://nitter.net/rustybrick/status/2088234303905726624#m",
     "https://nitter.net/CyrusShepard/status/2087951788028924225#m",
-    "https://nitter.net/Marie_Haynes/status/2088328718494085528#m"
+    "https://nitter.net/Marie_Haynes/status/2088328718494085528#m",
+    "https://www.searchenginejournal.com/seo-pulse-chatgpts-index-ga-benchmarks-google-refiles-complaint/585748/",
+    "https://neilpatel.com/blog/google-search-becoming-ai-search/"
   ],
   "budgets": {
     "x": {
@@ -57,15 +59,29 @@
     },
     "bsky": {
       "month": "2026-08",
-      "month_count": 43,
-      "day": "2026-08-15",
-      "day_count": 5
+      "month_count": 45,
+      "day": "2026-08-16",
+      "day_count": 2
     }
   },
   "meta": {
-    "last_run": "2026-08-15T16:01:12.379546"
+    "last_run": "2026-08-16T07:54:22.351337"
   },
   "history": [
+    {
+      "platform": "bsky",
+      "text": "Google I/O 2026: Search VP Liz Reid says Google Search is now AI Search. This isn't a product update, it's a fundamental change. For marketers, the implications are significant. #AIseo\n\nhttps://farrukh.top",
+      "source": "Neil Patel",
+      "url": "https://neilpatel.com/blog/google-search-becoming-ai-search/",
+      "posted_at": "2026-08-16T07:54:22.351350"
+    },
+    {
+      "platform": "bsky",
+      "text": "Google Analytics campaign benchmarking is live. This changes how we approach SEO audits, especially with AI-driven optimization in mind.\n\nhttps://farrukh.top",
+      "source": "Search Engine Journal",
+      "url": "https://www.searchenginejournal.com/seo-pulse-chatgpts-index-ga-benchmarks-google-refiles-complaint/585748/",
+      "posted_at": "2026-08-16T07:54:20.883773"
+    },
     {
       "platform": "bsky",
       "text": "Just saw the Gemini 3.7 Flash rollout for Google AI subscribers. This model upgrade is a ranking update in disguise - better intent understanding means direct answers and improved source recommendations.\n\nhttps://farrukh.top",
@@ -395,6 +411,16 @@
       "platform": "bsky",
       "hook": "just saw the gemini 3.7 flash rollout for google ai subscribers. this model upgrade is a r",
       "at": "2026-08-15T16:01:12.379692"
+    },
+    {
+      "platform": "bsky",
+      "hook": "google analytics campaign benchmarking is live. this changes how we approach seo audits, e",
+      "at": "2026-08-16T07:54:20.883792"
+    },
+    {
+      "platform": "bsky",
+      "hook": "google i/o 2026: search vp liz reid says google search is now ai search. this isn't a prod",
+      "at": "2026-08-16T07:54:22.351371"
     }
   ]
 }
