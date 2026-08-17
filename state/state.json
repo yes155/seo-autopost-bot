@@ -50,7 +50,9 @@
     "https://www.searchenginejournal.com/seo-pulse-chatgpts-index-ga-benchmarks-google-refiles-complaint/585748/",
     "https://neilpatel.com/blog/google-search-becoming-ai-search/",
     "https://nitter.net/sejournal/status/2088989155124511184#m",
-    "https://www.searchenginejournal.com/the-geo-trust-gap-seos-want-the-data-but-not-the-platforms-selling-it/585161/"
+    "https://www.searchenginejournal.com/the-geo-trust-gap-seos-want-the-data-but-not-the-platforms-selling-it/585161/",
+    "https://nitter.net/sejournal/status/2089019352808927683#m",
+    "https://neilpatel.com/blog/audience-first-seo/"
   ],
   "budgets": {
     "x": {
@@ -61,15 +63,29 @@
     },
     "bsky": {
       "month": "2026-08",
-      "month_count": 47,
-      "day": "2026-08-16",
-      "day_count": 4
+      "month_count": 49,
+      "day": "2026-08-17",
+      "day_count": 2
     }
   },
   "meta": {
-    "last_run": "2026-08-16T14:46:44.961125"
+    "last_run": "2026-08-17T08:07:04.964863"
   },
   "history": [
+    {
+      "platform": "bsky",
+      "text": "Paid media has always started with the audience, not channels. But SEO works the opposite way - programs get organized around topics and keyword clusters first. per Neil Patel's 2026-08-12 blog post\n\nhttps://farrukh.top",
+      "source": "Neil Patel",
+      "url": "https://neilpatel.com/blog/audience-first-seo/",
+      "posted_at": "2026-08-17T08:07:04.964875"
+    },
+    {
+      "platform": "bsky",
+      "text": "AI overviews are changing the SEO game. Want to know if they're taking clicks from your site? Look for changes in click-through rates and search console data.\n\nhttps://farrukh.top",
+      "source": "X @sejournal",
+      "url": "https://nitter.net/sejournal/status/2089019352808927683#m",
+      "posted_at": "2026-08-17T08:07:03.782999"
+    },
     {
       "platform": "bsky",
       "text": "The GEO trust gap is real: SEOs want AI visibility data, but don't trust the platforms selling it. Per Search Engine Journal's report, what's blocking the category is trust issues.\n\nhttps://farrukh.top",
@@ -447,6 +463,16 @@
       "platform": "bsky",
       "hook": "the geo trust gap is real: seos want ai visibility data, but don't trust the platforms sel",
       "at": "2026-08-16T14:46:44.961160"
+    },
+    {
+      "platform": "bsky",
+      "hook": "ai overviews are changing the seo game. want to know if they're taking clicks from your si",
+      "at": "2026-08-17T08:07:03.783021"
+    },
+    {
+      "platform": "bsky",
+      "hook": "paid media has always started with the audience, not channels. but seo works the opposite ",
+      "at": "2026-08-17T08:07:04.964898"
     }
   ]
 }
