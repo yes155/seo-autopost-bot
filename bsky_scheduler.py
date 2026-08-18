@@ -68,10 +68,11 @@ def main():
                 summary, results, notices = pipeline.run(
                     CONFIG, dry_run=False, only=["bsky"], count=1
                 )
-                data = store()
-                data.setdefault("posted", []).append(key)
-                save(data)
                 log(f"results: {results} notices: {notices}")
+                if any("bsky: posted" in r for r in results):
+                    data = store()
+                    data.setdefault("posted", []).append(key)
+                    save(data)
         except Exception as exc:
             import traceback
 

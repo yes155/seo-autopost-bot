@@ -34,12 +34,30 @@ def _tmp_media_path(config, topic, item):
 
 pipeline._media_path = _tmp_media_path
 
+# Vercel read-only fs: also redirect the sitemap cache to /tmp.
+import app.site as site_module  # noqa: E402
+
+site_module.CACHE_FILE = os.path.join(_MEDIA_TMP, "site_cache.json")
+
 app = Flask(__name__, template_folder="templates")
 CONFIG = ROOT / "config" / "config.yaml"
 
 KV_URL = os.getenv("KV_REST_API_URL", "")
 KV_TOKEN = os.getenv("KV_REST_API_TOKEN", "")
+ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
 _memory = {"drafts": {}}  # fallback when KV is not configured
+
+
+def _require_admin():
+    if not ADMIN_TOKEN:
+        return True
+    return request.headers.get("Authorization") == f"Bearer {ADMIN_TOKEN}"
+
+
+def _require_admin_or_403():
+    if not _require_admin():
+        return {"error": "unauthorized"}, 403
+    return None
 
 
 def _kv_get(key):
@@ -112,6 +130,9 @@ def index():
 
 @app.route("/preview", methods=["POST"])
 def preview():
+    denied = _require_admin_or_403()
+    if denied:
+        return jsonify(denied[0]), denied[1]
     import traceback as _tb
 
     try:
@@ -122,7 +143,7 @@ def preview():
         except ValueError:
             n = 1
         seen_extra = _kv_get("seen_extra") or []
-        planned = pipeline.prepare(CONFIG, count=n, extra_seen=seen_extra, persist=False)
+        planned = pipeline.prepare(CONFIG, count=n, extra_seen=seen_extra, persist=False, platforms=["bsky"])
         used = [p["item"].url for p in planned if p.get("item")]
         if used:
             _kv_set("seen_extra", list(dict.fromkeys(list(seen_extra) + used)))
@@ -132,8 +153,9 @@ def preview():
         merged.update(drafts)
         _kv_set("drafts", merged)
         return jsonify(items)
-    except Exception as exc:
-        return jsonify({"error": str(exc), "traceback": _tb.format_exc()}), 500
+    except Exception:
+        _tb.print_exc()
+        return jsonify({"error": "generation failed"}), 500
 
 
 @app.route("/platform/<name>")
@@ -168,6 +190,9 @@ def platform(name):
 
 @app.route("/save-note", methods=["POST"])
 def save_note():
+    denied = _require_admin_or_403()
+    if denied:
+        return jsonify(denied[0]), denied[1]
     note = (request.get_json(force=True) or {}).get("note", "").strip()
     _kv_set("practitioner_note", note)
     return jsonify({"ok": True})
@@ -187,9 +212,8 @@ def _handle_error(exc):
         return exc
     import traceback
 
-    tb = traceback.format_exc()
-    print(tb)
-    return jsonify({"error": str(exc), "traceback": tb}), 500
+    traceback.print_exc()
+    return jsonify({"error": "internal error"}), 500
 
 
 if __name__ == "__main__":

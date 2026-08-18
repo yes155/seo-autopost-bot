@@ -26,7 +26,6 @@ class InstagramPoster(Poster):
         with open(post.media_path, "rb") as f:
             up = requests.post(
                 f"{graph}/{ig_id}/media",
-                params={"image_url": None},
                 files={"file": f},
                 data={"caption": text[:2200], "access_token": token},
                 timeout=90,

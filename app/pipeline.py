@@ -94,6 +94,7 @@ def prepare(config_path, count=1, extra_seen=(), persist=True, platforms=None):
     candidates = research.fetch_all(config, state, topics)
     planned = []
     selected = 0
+    consecutive_failures = 0
     for item in candidates:
         if selected >= count:
             break
@@ -102,13 +103,22 @@ def prepare(config_path, count=1, extra_seen=(), persist=True, platforms=None):
         topic_category = topic.get("category", "") if topic else ""
         topic_name = topic["name"] if topic and topic.get("name") in TOPIC_PACK else "seo"
         matching_page = site.page_for_topic(topic_name)
-        ghost = ghostwriter.generate(
-            item, prompt, user_template,
-            topic_category=topic_category, practitioner_note=practitioner_note,
-            matching_page=matching_page, platforms=platforms,
-        )
+        try:
+            ghost = ghostwriter.generate(
+                item, prompt, user_template,
+                topic_category=topic_category, practitioner_note=practitioner_note,
+                matching_page=matching_page, platforms=platforms,
+            )
+        except ghostwriter.RateLimitedError as exc:
+            print(f"[pipeline] aborting preview: {exc}")
+            break
         if ghost is None:
+            consecutive_failures += 1
+            if consecutive_failures >= 3:
+                print("[pipeline] no usable content generated (API failing repeatedly), aborting preview")
+                break
             continue
+        consecutive_failures = 0
         if ghost.get("status") != "ready" or not ghost.get("threads"):
             state.mark_seen(item.url)
             continue
@@ -184,42 +194,46 @@ def run(config_path, dry_run=False, only=None, count=1):
     state = State(config["outputs"]["state_file"])
     posters = build_posters(config)
 
-    planned = prepare(config_path, count=count, persist=not dry_run, platforms=only)
+    planned = prepare(config_path, count=count, persist=False, platforms=only)
     results = []
     notices = []
-    for planned_post in planned:
-        post = planned_post["post"]
-        item = planned_post["item"]
-        for platform in config["platforms"]:
-            name = platform["name"]
-            if not platform.get("enabled"):
-                continue
-            if platform.get("mode") != "auto":
-                continue
-            if only and name not in only:
-                continue
-            poster = posters.get(name)
-            if poster is None:
-                continue
-            if not poster.can_post(state):
-                notices.append(f"{name}: budget reached (monthly {state.budget(name)['month_count']}/{platform['monthly_cap']})")
-                continue
-            try:
-                ok = poster.post(post, dry_run=dry_run)
-                status = "posted" if ok else "failed"
-            except Exception as exc:
-                ok = False
-                status = f"error: {exc}"
-                print(f"[{name}] error: {exc}")
-            if ok and not dry_run:
-                state.record_post(name)
-                state.record_history(name, post.text.get(name, ""), item.source, item.url)
-                state.record_hook(name, post.text.get(name, ""))
-            results.append(f"{name}: {status}")
-        state.mark_seen(item.url)
+    with state.edit() as st:
+        for planned_post in planned:
+            post = planned_post["post"]
+            item = planned_post["item"]
+            any_ok = False
+            for platform in config["platforms"]:
+                name = platform["name"]
+                if not platform.get("enabled"):
+                    continue
+                if platform.get("mode") != "auto":
+                    continue
+                if only and name not in only:
+                    continue
+                poster = posters.get(name)
+                if poster is None:
+                    continue
+                if not poster.can_post(st):
+                    notices.append(f"{name}: budget reached (monthly {st.budget(name)['month_count']}/{platform['monthly_cap']})")
+                    continue
+                try:
+                    ok = poster.post(post, dry_run=dry_run)
+                    status = "posted" if ok else "failed"
+                except Exception as exc:
+                    ok = False
+                    status = f"error: {exc}"
+                    print(f"[{name}] error: {exc}")
+                if ok and not dry_run:
+                    st.record_post(name)
+                    st.record_history(name, post.text.get(name, ""), item.source, item.url)
+                    st.record_hook(name, post.text.get(name, ""))
+                    any_ok = True
+                results.append(f"{name}: {status}")
+            # Only retire the item once at least one platform actually posted it
+            # (or in dry-run). Failed/errored runs keep the item available for retry.
+            if dry_run or any_ok:
+                st.mark_seen(item.url)
 
-    if not dry_run:
-        state.save()
     summary = {
         "date": datetime.now().isoformat(),
         "dry_run": dry_run,

@@ -1,6 +1,38 @@
+import contextlib
 import json
 import os
 from datetime import datetime, timedelta
+
+try:
+    import fcntl
+except ImportError:
+    fcntl = None
+
+try:
+    import msvcrt
+except ImportError:
+    msvcrt = None
+
+
+@contextlib.contextmanager
+def _file_lock(path):
+    lock = open(path + ".lock", "w")
+    try:
+        if fcntl:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        elif msvcrt:
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        yield
+    finally:
+        if fcntl:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+        elif msvcrt:
+            try:
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+            except OSError:
+                pass
+        lock.close()
 
 
 class State:
@@ -19,8 +51,36 @@ class State:
 
     def save(self):
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
-        with open(self.path, "w", encoding="utf-8") as f:
-            json.dump(self.data, f, indent=2)
+        with _file_lock(self.path):
+            with open(self.path, "w", encoding="utf-8") as f:
+                json.dump(self.data, f, indent=2)
+
+    @contextlib.contextmanager
+    def edit(self):
+        """Atomic read-modify-write across processes.
+
+        Reloads the file under lock, yields a fresh State bound to the same
+        path, and persists on clean exit. Any mutation must go through the
+        yielded instance so concurrent dashboard/scheduler runs cannot lose
+        budget or history updates.
+        """
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        with _file_lock(self.path):
+            fresh = State.__new__(State)
+            fresh.path = self.path
+            data = {}
+            if os.path.exists(self.path):
+                with open(self.path, encoding="utf-8") as f:
+                    data = json.load(f)
+            fresh.data = data
+            fresh.data.setdefault("seen", [])
+            fresh.data.setdefault("budgets", {})
+            fresh.data.setdefault("meta", {})
+            fresh.data.setdefault("history", [])
+            fresh.data.setdefault("hooks", [])
+            yield fresh
+            with open(self.path, "w", encoding="utf-8") as f:
+                json.dump(fresh.data, f, indent=2)
 
     def is_seen(self, url):
         return url in self.data["seen"]

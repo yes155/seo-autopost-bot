@@ -14,6 +14,32 @@ def _print(text):
     print(text)
 
 
+class RateLimitedError(Exception):
+    """Raised when the provider is rate limited for a long period and further
+    immediate retries would just burn the request budget."""
+
+    def __init__(self, message, retry_after=None):
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+def _retry_after(resp):
+    try:
+        seconds = float(resp.headers.get("Retry-After", "").strip())
+        if seconds > 0:
+            return seconds
+    except (TypeError, ValueError):
+        pass
+    try:
+        body = resp.json()
+        match = re.search(r"try again in ([\d.]+)s", body.get("error", {}).get("message", ""))
+        if match:
+            return float(match.group(1))
+    except Exception:
+        pass
+    return None
+
+
 def load_prompt(path):
     with open(path, encoding="utf-8") as f:
         return f.read()
@@ -87,7 +113,7 @@ def generate(item, system_template, user_template, topic_category="", practition
     import time as _time
 
     last_exc = None
-    for attempt in range(4):
+    for attempt in range(3):
         try:
             resp = requests.post(
                 _endpoint(),
@@ -106,9 +132,16 @@ def generate(item, system_template, user_template, topic_category="", practition
                 },
                 timeout=30,
             )
-            if resp.status_code == 429 and attempt < 2:
-                _print(f"[ghostwriter] rate limited (429), retry {attempt + 1}/2 in {2 ** attempt * 2}s")
-                _time.sleep(2 ** attempt * 2)
+            if resp.status_code == 429:
+                wait = _retry_after(resp)
+                if wait is None or wait > 45:
+                    raise RateLimitedError(
+                        f"rate limited by {os.getenv('OPENAI_MODEL')} (retry after ~{wait:.0f}s)" if wait
+                        else f"rate limited by {os.getenv('OPENAI_MODEL')}",
+                        retry_after=wait,
+                    )
+                _print(f"[ghostwriter] rate limited (429), retry {attempt + 1}/3 in {wait:.1f}s")
+                _time.sleep(wait)
                 continue
             resp.raise_for_status()
             data = resp.json()
@@ -136,9 +169,16 @@ def generate(item, system_template, user_template, topic_category="", practition
             return None
         except requests.HTTPError as exc:
             last_exc = exc
-            if getattr(exc.response, "status_code", None) == 429 and attempt < 2:
-                _print(f"[ghostwriter] rate limited (429), retry {attempt + 1}/2 in {2 ** attempt * 2}s")
-                _time.sleep(2 ** attempt * 2)
+            if getattr(exc.response, "status_code", None) == 429:
+                wait = _retry_after(exc.response)
+                if wait is None or wait > 45:
+                    raise RateLimitedError(
+                        f"rate limited by {os.getenv('OPENAI_MODEL')} (retry after ~{wait:.0f}s)" if wait
+                        else f"rate limited by {os.getenv('OPENAI_MODEL')}",
+                        retry_after=wait,
+                    )
+                _print(f"[ghostwriter] rate limited (429), retry {attempt + 1}/3 in {wait:.1f}s")
+                _time.sleep(wait)
                 continue
             _print(f"[ghostwriter] API error: {type(exc).__name__}: {exc}")
             return None

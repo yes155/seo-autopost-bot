@@ -1,7 +1,4 @@
-import os
 from random import choice, seed
-
-import requests
 
 from app.models import Post
 
@@ -89,50 +86,3 @@ def build_post(item, config, index=0):
                 out = _fill(tpl, vars_map, disabled)
         text[platform] = _fit(out, item.url, LIMITS[platform])
     return Post(text=text, source_item=item), topic
-
-
-def enhance(post, config):
-    api_key = os.getenv("OPENAI_API_KEY")
-    if not api_key:
-        return post
-    brand = config["brand"]
-    base = post.text["x"]
-    try:
-        resp = requests.post(
-            "https://api.openai.com/v1/chat/completions",
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": (
-                            f"You write social posts for a {brand['tagline']} specialist "
-                            f"({brand['name']}). Style: sharp, credible, expert-led, "
-                            "no fluff, one clear insight. Match length to the target "
-                            "platform (X <= 280 chars, Bluesky <= 300)."
-                        ),
-                    },
-                    {
-                        "role": "user",
-                        "content": "Rewrite this into a punchier expert post for "
-                        "X and Bluesky. Keep the source link.\n\n" + base,
-                    },
-                ],
-                "temperature": 0.7,
-            },
-            timeout=60,
-        )
-        data = resp.json()
-        rewritten = data["choices"][0]["message"]["content"]
-        lines = [line for line in rewritten.splitlines() if line.strip()]
-        if len(lines) >= 2:
-            post.text["x"] = _fit(lines[0], getattr(post.source_item, "url", None) or "", 280)
-            bsky = "\n".join(lines[1:]).strip() or lines[0]
-            post.text["bsky"] = _fit(bsky, getattr(post.source_item, "url", None) or "", 300)
-    except (requests.RequestException, KeyError):
-        pass
-    return post
