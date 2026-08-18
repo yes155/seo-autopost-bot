@@ -143,7 +143,7 @@ def preview():
         except ValueError:
             n = 1
         seen_extra = _kv_get("seen_extra") or []
-        planned = pipeline.prepare(CONFIG, count=n, extra_seen=seen_extra, persist=False, platforms=["bsky"])
+        planned = pipeline.prepare(CONFIG, count=n, extra_seen=seen_extra, persist=False)
         used = [p["item"].url for p in planned if p.get("item")]
         if used:
             _kv_set("seen_extra", list(dict.fromkeys(list(seen_extra) + used)))
