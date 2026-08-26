@@ -14,6 +14,11 @@ RECENT_HOOK_COUNT = 5
 RECENT_HOOK_CHARS = 160
 DEFAULT_REQUEST_TIMEOUT = 90
 DEFAULT_COMPOUND_FALLBACK_MODEL = "openai/gpt-oss-120b"
+QUANTITATIVE_CLAIM_RE = re.compile(
+    r"(?<![\w])~?\d+(?:\.\d+)?(?:\s*[\u2013\u2014-]\s*\d+(?:\.\d+)?)?\s*"
+    r"(?:%|million\b|billion\b|thousand\b|[kmb]\b|[x\u00d7]\b)",
+    re.IGNORECASE,
+)
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -174,6 +179,58 @@ def repair_bsky_thread(x_thread, website="https://farrukh.top"):
     return chunks
 
 
+def _normalize_quantitative_claim(value):
+    value = value.lower().replace("\u2013", "-").replace("\u2014", "-").replace("\u00d7", "x")
+    value = value.replace("~", "")
+    value = re.sub(r"\bm\b", "million", value)
+    value = re.sub(r"\bb\b", "billion", value)
+    value = re.sub(r"\bk\b", "thousand", value)
+    return re.sub(r"\s+", "", value)
+
+
+def _quantitative_claims(text):
+    return {
+        _normalize_quantitative_claim(match.group(0))
+        for match in QUANTITATIVE_CLAIM_RE.finditer(text or "")
+    }
+
+
+def _remove_unsupported_quantitative_sentences(text, supported):
+    parts = re.split(r"(?<=[.!?])\s+", text or "")
+    kept = []
+    removed = 0
+    for part in parts:
+        claims = _quantitative_claims(part)
+        if claims - supported:
+            removed += 1
+            continue
+        if part.strip():
+            kept.append(part.strip())
+    return " ".join(kept), removed
+
+
+def ground_quantitative_claims(parsed, source_material):
+    """Remove sentences containing measured claims absent from the supplied source."""
+    if not isinstance(parsed, dict) or not isinstance(parsed.get("threads"), dict):
+        return parsed, 0
+    supported = _quantitative_claims(source_material)
+    removed = 0
+    for platform, value in list(parsed["threads"].items()):
+        if isinstance(value, list):
+            cleaned = []
+            for part in value:
+                safe, count = _remove_unsupported_quantitative_sentences(part, supported)
+                removed += count
+                if safe:
+                    cleaned.append(safe)
+            parsed["threads"][platform] = cleaned
+        elif isinstance(value, str):
+            safe, count = _remove_unsupported_quantitative_sentences(value, supported)
+            removed += count
+            parsed["threads"][platform] = safe
+    return parsed, removed
+
+
 def build_user_message(user_template, item, topic_category="", practitioner_note="", matching_page=None):
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     note = (practitioner_note or "").strip()[:PRACTITIONER_NOTE_CHARS]
@@ -323,6 +380,13 @@ def generate(
             content = data["choices"][0]["message"]["content"]
             parsed = _extract_json(content)
             if isinstance(parsed, dict):
+                parsed, removed_claims = ground_quantitative_claims(
+                    parsed, build_source_material(item)
+                )
+                if removed_claims:
+                    _print(
+                        f"[ghostwriter] removed {removed_claims} unsupported quantitative claim sentence(s)"
+                    )
                 threads = parsed.get("threads") or {}
                 total = sum(len(v) for v in threads.values() if isinstance(v, list)) + sum(
                     1 for v in threads.values() if isinstance(v, str) and v
