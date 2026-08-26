@@ -11,6 +11,7 @@ ARTICLE_EXCERPT_CHARS = 2400
 PRACTITIONER_NOTE_CHARS = 1000
 RECENT_HOOK_COUNT = 5
 RECENT_HOOK_CHARS = 160
+DEFAULT_REQUEST_TIMEOUT = 90
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -144,6 +145,14 @@ def _endpoint():
     return base.rstrip("/") + "/chat/completions"
 
 
+def _request_timeout():
+    try:
+        value = float(os.getenv("OPENAI_TIMEOUT_SECONDS", DEFAULT_REQUEST_TIMEOUT))
+    except (TypeError, ValueError):
+        value = DEFAULT_REQUEST_TIMEOUT
+    return max(10, min(value, 240))
+
+
 def generate(
     item,
     system_template,
@@ -198,7 +207,7 @@ def generate(
                     "temperature": 0.6,
                     "max_tokens": 700 if platforms and set(platforms) == {"bsky"} else 1600,
                 },
-                timeout=30,
+                timeout=_request_timeout(),
             )
             if resp.status_code == 429:
                 wait = _retry_after(resp)
