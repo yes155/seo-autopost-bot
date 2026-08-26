@@ -101,6 +101,34 @@ class PromptBudgetTests(unittest.TestCase):
             "OPENAI_MODEL": "groq/compound",
             "OPENAI_BASE_URL": "https://api.groq.com/openai/v1",
         },
+        clear=True,
+    )
+    @patch("app.ghostwriter.requests.post")
+    def test_compound_413_retries_once_with_direct_model(self, post):
+        too_large = Mock(status_code=413, text="")
+        too_large.json.return_value = {
+            "error": {"message": "Request body is too large"}
+        }
+        post.side_effect = [too_large, _completion()]
+
+        result = ghostwriter.generate(_item(), "system", "{{source_material}}")
+
+        self.assertEqual(result["status"], "ready")
+        self.assertEqual(post.call_count, 2)
+        first_payload = post.call_args_list[0].kwargs["json"]
+        fallback_payload = post.call_args_list[1].kwargs["json"]
+        self.assertEqual(first_payload["model"], "groq/compound")
+        self.assertEqual(fallback_payload["model"], "openai/gpt-oss-120b")
+        self.assertEqual(fallback_payload["reasoning_effort"], "low")
+        self.assertEqual(fallback_payload["response_format"], {"type": "json_object"})
+
+    @patch.dict(
+        os.environ,
+        {
+            "OPENAI_API_KEY": "test",
+            "OPENAI_MODEL": "groq/compound",
+            "OPENAI_BASE_URL": "https://api.groq.com/openai/v1",
+        },
     )
     @patch("app.ghostwriter.requests.post")
     def test_recent_hook_history_is_bounded(self, post):
