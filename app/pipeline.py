@@ -157,7 +157,7 @@ def prepare(
                 item, prompt, user_template,
                 topic_category=topic_category, practitioner_note=practitioner_note,
                 matching_page=matching_page, platforms=platforms,
-                recent_hooks=state.recent_hooks(),
+                recent_hooks=state.recent_hooks(platforms[0] if platforms and len(platforms) == 1 else None),
             )
         except ghostwriter.RateLimitedError as exc:
             print(f"[pipeline] aborting preview: {exc}")
