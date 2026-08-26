@@ -1,13 +1,91 @@
 import json
 import os
+import sys
+import types
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
+
+try:
+    import requests  # noqa: F401
+except ModuleNotFoundError:
+    requests_stub = types.ModuleType("requests")
+    requests_stub.RequestException = Exception
+    requests_stub.HTTPError = Exception
+    requests_stub.get = None
+    requests_stub.post = None
+    sys.modules["requests"] = requests_stub
 
 from app import ghostwriter
 
 
+def _item():
+    return SimpleNamespace(
+        title="A useful SEO source",
+        summary="A grounded source summary",
+        source="Example",
+        published=None,
+        url="https://example.com/article",
+        article_excerpt="",
+    )
+
+
+def _completion():
+    response = Mock(status_code=200)
+    response.json.return_value = {
+        "choices": [
+            {
+                "message": {
+                    "content": json.dumps(
+                        {
+                            "status": "ready",
+                            "topic_tag": "geo",
+                            "source_citation": "Example",
+                            "threads": {"bsky": ["a" * 250, "b" * 250]},
+                        }
+                    )
+                }
+            }
+        ]
+    }
+    return response
+
+
 class PromptBudgetTests(unittest.TestCase):
+    def test_all_platform_prompt_stays_compact(self):
+        prompt = (
+            Path(__file__).resolve().parents[1] / "config" / "ghostwriter.md"
+        ).read_text(encoding="utf-8")
+        self.assertLessEqual(len(prompt), 5000)
+
+    def test_article_excerpt_is_capped(self):
+        item = _item()
+        del item.article_excerpt
+        response = Mock(
+            text="<p>" + ("useful evidence " * 1000) + "</p>",
+            headers={"Content-Type": "text/html"},
+        )
+        response.raise_for_status.return_value = None
+        with patch("app.ghostwriter.requests.get", return_value=response):
+            excerpt = ghostwriter._article_excerpt(item)
+        self.assertLessEqual(len(excerpt), ghostwriter.ARTICLE_EXCERPT_CHARS)
+
+    def test_practitioner_note_is_capped(self):
+        message = ghostwriter.build_user_message(
+            "{{practitioner_note}}\n{{source_material}}",
+            _item(),
+            practitioner_note="n" * 5000,
+        )
+        self.assertNotIn("n" * (ghostwriter.PRACTITIONER_NOTE_CHARS + 1), message)
+
+    @patch.dict(os.environ, {"OPENAI_API_KEY": "test"}, clear=False)
+    @patch("app.ghostwriter.requests.post")
+    def test_all_platform_completion_budget(self, post):
+        post.return_value = _completion()
+        ghostwriter.generate(_item(), "system", "{{source_material}}")
+        self.assertEqual(post.call_args.kwargs["json"]["max_tokens"], 1600)
+
     @patch.dict(
         os.environ,
         {
@@ -18,46 +96,26 @@ class PromptBudgetTests(unittest.TestCase):
     )
     @patch("app.ghostwriter.requests.post")
     def test_recent_hook_history_is_bounded(self, post):
-        response = Mock(status_code=200)
-        response.json.return_value = {
-            "choices": [
-                {
-                    "message": {
-                        "content": json.dumps(
-                            {
-                                "status": "ready",
-                                "threads": {"bsky": ["a" * 250, "b" * 250]},
-                            }
-                        )
-                    }
-                }
-            ]
-        }
-        post.return_value = response
-        item = SimpleNamespace(
-            title="Test",
-            summary="Summary",
-            source="Source",
-            published=None,
-            url="https://example.com/article",
-            article_excerpt="",
-        )
+        post.return_value = _completion()
         hooks = [f"HOOK_{index:02d}_" + ("x" * 1000) for index in range(30)]
 
         ghostwriter.generate(
-            item,
+            _item(),
             "system",
             "{{source_material}}",
             platforms=["bsky"],
             recent_hooks=hooks,
         )
 
-        user = post.call_args.kwargs["json"]["messages"][1]["content"]
-        self.assertNotIn("HOOK_19_", user)
-        self.assertIn("HOOK_20_", user)
+        payload = post.call_args.kwargs["json"]
+        user = payload["messages"][1]["content"]
+        self.assertEqual(payload["max_tokens"], 700)
+        self.assertNotIn("HOOK_24_", user)
+        self.assertIn("HOOK_25_", user)
         self.assertIn("HOOK_29_", user)
-        self.assertNotIn("x" * 401, user)
+        self.assertNotIn("x" * (ghostwriter.RECENT_HOOK_CHARS + 1), user)
 
 
 if __name__ == "__main__":
     unittest.main()
+

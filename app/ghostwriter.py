@@ -7,6 +7,11 @@ from datetime import datetime, timezone
 
 import requests
 
+ARTICLE_EXCERPT_CHARS = 2400
+PRACTITIONER_NOTE_CHARS = 1000
+RECENT_HOOK_COUNT = 5
+RECENT_HOOK_CHARS = 160
+
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -86,7 +91,7 @@ def _article_excerpt(item):
         if "html" in response.headers.get("Content-Type", "").lower():
             parser = _ArticleTextParser()
             parser.feed(response.text[:1_000_000])
-            excerpt = "\n".join(parser.parts)[:6000]
+            excerpt = "\n".join(parser.parts)[:ARTICLE_EXCERPT_CHARS]
     except requests.RequestException:
         pass
     item.article_excerpt = excerpt
@@ -109,7 +114,7 @@ def build_source_material(item):
 
 def build_user_message(user_template, item, topic_category="", practitioner_note="", matching_page=None):
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    note = (practitioner_note or "").strip()
+    note = (practitioner_note or "").strip()[:PRACTITIONER_NOTE_CHARS]
     return (
         user_template.replace("{{topic_category}}", topic_category or "")
         .replace("{{today_date}}", today)
@@ -165,7 +170,10 @@ def generate(
                 f"Do NOT output any other platform. If a platform is not listed, omit it from the threads object."
             )
     if recent_hooks:
-        hooks = "\n".join(f"- {str(hook)[:400]}" for hook in list(recent_hooks)[-10:])
+        hooks = "\n".join(
+            f"- {str(hook)[:RECENT_HOOK_CHARS]}"
+            for hook in list(recent_hooks)[-RECENT_HOOK_COUNT:]
+        )
         user += f"\n\nDo not reuse or closely paraphrase these recent hooks:\n{hooks}"
     _print(f"[ghostwriter] source: {item.title} | {item.source} | {item.url}")
     _print(f"[ghostwriter] SOURCE_MATERIAL:\n{build_source_material(item)}")
@@ -188,7 +196,7 @@ def generate(
                         {"role": "user", "content": user},
                     ],
                     "temperature": 0.6,
-                    "max_tokens": 700 if platforms else 2000,
+                    "max_tokens": 700 if platforms and set(platforms) == {"bsky"} else 1600,
                 },
                 timeout=30,
             )
