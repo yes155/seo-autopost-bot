@@ -165,7 +165,7 @@ def generate(
                 f"Do NOT output any other platform. If a platform is not listed, omit it from the threads object."
             )
     if recent_hooks:
-        hooks = "\n".join(f"- {hook}" for hook in list(recent_hooks)[-30:])
+        hooks = "\n".join(f"- {str(hook)[:400]}" for hook in list(recent_hooks)[-10:])
         user += f"\n\nDo not reuse or closely paraphrase these recent hooks:\n{hooks}"
     _print(f"[ghostwriter] source: {item.title} | {item.source} | {item.url}")
     _print(f"[ghostwriter] SOURCE_MATERIAL:\n{build_source_material(item)}")
