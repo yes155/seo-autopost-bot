@@ -6,6 +6,7 @@ from unittest.mock import patch
 from app import pipeline
 
 
+# Bluesky-only jobs must not load the five-platform system prompt.
 class BlueskyPromptSelectionTests(unittest.TestCase):
     def test_bsky_only_uses_compact_prompt(self):
         with tempfile.TemporaryDirectory() as directory:
