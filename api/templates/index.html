@@ -69,6 +69,7 @@
     <h1>{{ brand.name }}</h1>
     <p>{{ brand.tagline }} &middot; Generate ready-to-copy posts. Bluesky auto-posting runs on your local machine.</p>
   </div>
+  <form method="post" action="/logout"><button class="btn secondary" type="submit">Sign out</button></form>
 </header>
 
 <div class="wrap">
@@ -177,7 +178,13 @@
     try {
       const r = await fetch('/preview?count=1', { method: 'POST' });
       if (!r.ok) {
-        throw new Error('HTTP ' + r.status);
+        let detail = null;
+        try { detail = await r.json(); } catch (_) {}
+        if (r.status === 429) {
+          const wait = detail && detail.retry_after ? ' Try again in about ' + Math.ceil(detail.retry_after) + ' seconds.' : '';
+          throw new Error('The writing provider is temporarily rate limited.' + wait);
+        }
+        throw new Error((detail && detail.error) || ('HTTP ' + r.status));
       }
       const items = await r.json();
       renderPreview(box, items);
@@ -192,12 +199,12 @@
   async function saveNote(ev) {
     ev.preventDefault();
     const note = document.getElementById('note').value;
-    await fetch('/save-note', {
+    const r = await fetch('/save-note', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ note })
     });
-    alert('Brief saved.');
+    alert(r.ok ? 'Brief saved.' : 'Brief could not be saved.');
   }
 </script>
 </body>

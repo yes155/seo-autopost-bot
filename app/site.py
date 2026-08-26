@@ -34,7 +34,8 @@ def _slugify(path):
     return path.strip().lower().strip("/").replace(" ", "-")
 
 
-def _load_cache(path=CACHE_FILE):
+def _load_cache(path=None):
+    path = path or CACHE_FILE
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
@@ -48,7 +49,8 @@ def _load_cache(path=CACHE_FILE):
     return None
 
 
-def _save_cache(pages, path=CACHE_FILE):
+def _save_cache(pages, path=None):
+    path = path or CACHE_FILE
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:

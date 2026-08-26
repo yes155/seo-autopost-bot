@@ -7,6 +7,7 @@ import feedparser
 import requests
 
 from app.models import SourceItem
+from app.urls import canonical_url
 
 USER_AGENT = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:124.0) Gecko/20100101 Firefox/124.0"
@@ -67,7 +68,7 @@ def fetch_all(config, state, topics):
     if cfg.get("google_news", {}).get("enabled", True):
         for topic in topics:
             url = (
-                "https://news.google.com/rss/search?"
+                "https://news.google.com/rss/search?q="
                 + quote(_topic_query(topic), safe="")
                 + "&hl=en-US&gl=US&ceid=US:en"
             )
@@ -99,11 +100,16 @@ def fetch_all(config, state, topics):
     lookback = timedelta(days=cfg.get("lookback_days", 7))
     now = datetime.now(timezone.utc)
     ranked = []
+    candidate_keys = set()
     for item in items:
         if item.published and (now - item.published) > lookback:
             continue
         if state.is_seen(item.url):
             continue
+        key = canonical_url(item.url)
+        if not key or key in candidate_keys:
+            continue
+        candidate_keys.add(key)
         rank = 0.0
         title = item.title.lower()
         for topic in topics:
