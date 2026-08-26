@@ -150,6 +150,12 @@ def prepare(
             continue
         if not ledger.reserve(item.url, owner):
             continue
+        if not ghostwriter.has_substantive_source(item):
+            state.mark_seen(item.url)
+            persist_seen.append(item.url)
+            ledger.finalize(item.url, "rejected", owner=owner)
+            print(f"[pipeline] skipped source without substantive material | {item.url}")
+            continue
 
         post, topic = content.build_post(item, config, index=selected)
         topic_category = topic.get("category", "") if topic else ""
@@ -170,6 +176,18 @@ def prepare(
             ledger.release(item.url, owner)
             print("[pipeline] no usable content generated; aborting to protect the API budget")
             break
+        if platforms is None:
+            bsky_valid, bsky_reason = _validate_ghost(ghost, platforms=("bsky",))
+            if not bsky_valid:
+                threads = ghost.get("threads") if isinstance(ghost, dict) else None
+                x_values = threads.get("x") if isinstance(threads, dict) else None
+                repaired = ghostwriter.repair_bsky_thread(
+                    x_values,
+                    website=config["brand"].get("website", "https://farrukh.top"),
+                )
+                if repaired:
+                    threads["bsky"] = repaired
+                    print(f"[pipeline] repaired bsky thread after: {bsky_reason}")
         valid, reason = _validate_ghost(ghost, platforms=platforms)
         if not valid:
             state.mark_seen(item.url)

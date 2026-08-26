@@ -79,6 +79,31 @@ class PromptBudgetTests(unittest.TestCase):
         )
         self.assertNotIn("n" * (ghostwriter.PRACTITIONER_NOTE_CHARS + 1), message)
 
+    def test_title_only_feed_entry_is_not_substantive(self):
+        item = _item()
+        item.title = "Local SEO assessment launches"
+        item.summary = "Local SEO assessment launches &nbsp;&nbsp; Example News"
+        self.assertFalse(ghostwriter.has_substantive_source(item))
+
+    def test_article_excerpt_is_substantive(self):
+        item = _item()
+        item.article_excerpt = "Evidence-backed reporting. " * 20
+        self.assertTrue(ghostwriter.has_substantive_source(item))
+
+    def test_invalid_bsky_can_be_repaired_from_x_thread(self):
+        x_thread = [
+            "Specific primary categories consistently outperform generic categories in local results because they align the business entity more closely with the searcher's requested service.",
+            "Profile completeness supports that category signal: accurate hours, services, descriptions and attributes reduce ambiguity about what the business offers and where it operates.",
+            "Additional categories should extend the primary service rather than turn the profile into a list of loosely related offerings. Relevance is more useful than category volume.",
+            "Audit the primary category against the actual query, then compare relevant additional categories with visible competitors before changing the profile.",
+            "Want help with SEO, GEO or local search? → https://farrukh.top",
+        ]
+        repaired = ghostwriter.repair_bsky_thread(x_thread)
+        self.assertIn(len(repaired), (2, 3))
+        self.assertTrue(all(250 <= len(post) <= 290 for post in repaired))
+        self.assertTrue(all("farrukh.top" not in post for post in repaired[:-1]))
+        self.assertIn("farrukh.top", repaired[-1])
+
     def test_request_timeout_is_long_enough_for_compound(self):
         with patch.dict(os.environ, {"OPENAI_TIMEOUT_SECONDS": "75"}, clear=False):
             self.assertEqual(ghostwriter._request_timeout(), 75)
