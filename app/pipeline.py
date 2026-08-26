@@ -128,7 +128,10 @@ def prepare(
     for url in extra_seen:
         state.mark_seen(url)
     topics = config["topics"]
-    prompt = ghostwriter.load_prompt(config["outputs"]["ghostwriter_prompt"])
+    prompt_path = config["outputs"]["ghostwriter_prompt"]
+    if platforms and set(platforms) == {"bsky"}:
+        prompt_path = config["outputs"].get("ghostwriter_bsky_prompt", prompt_path)
+    prompt = ghostwriter.load_prompt(prompt_path)
     user_template = ghostwriter.load_prompt(config["outputs"]["ghostwriter_user_prompt"])
     if practitioner_note is None:
         practitioner_note = _practitioner_note(config_path)

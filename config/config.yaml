@@ -159,5 +159,6 @@ outputs:
   media_dir: "out/media"
   state_file: "state/state.json"
   ghostwriter_prompt: "config/ghostwriter.md"
+  ghostwriter_bsky_prompt: "config/ghostwriter_bsky.md"
   ghostwriter_user_prompt: "config/ghostwriter_user.md"
   practitioner_note: ""
