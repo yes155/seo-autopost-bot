@@ -104,6 +104,30 @@ class PromptBudgetTests(unittest.TestCase):
         self.assertTrue(all("farrukh.top" not in post for post in repaired[:-1]))
         self.assertIn("farrukh.top", repaired[-1])
 
+    def test_unsupported_quantitative_claims_are_removed(self):
+        parsed = {
+            "threads": {
+                "x": [
+                    "The source found a 36% improvement.",
+                    "An invented secondary claim promises another 5-10% lift.",
+                    "This qualitative explanation has no unsupported measurement.",
+                ],
+                "linkedin": (
+                    "The analysis covered 1.8 M profiles. "
+                    "A separate 46% claim does not appear in the source."
+                ),
+            }
+        }
+        grounded, removed = ghostwriter.ground_quantitative_claims(
+            parsed,
+            "The study covered 1.8 million profiles and reported a ~36% improvement.",
+        )
+        self.assertEqual(removed, 2)
+        self.assertEqual(len(grounded["threads"]["x"]), 2)
+        self.assertNotIn("5-10%", " ".join(grounded["threads"]["x"]))
+        self.assertIn("1.8 M", grounded["threads"]["linkedin"])
+        self.assertNotIn("46%", grounded["threads"]["linkedin"])
+
     def test_request_timeout_is_long_enough_for_compound(self):
         with patch.dict(os.environ, {"OPENAI_TIMEOUT_SECONDS": "75"}, clear=False):
             self.assertEqual(ghostwriter._request_timeout(), 75)
