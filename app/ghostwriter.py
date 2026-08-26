@@ -2,6 +2,7 @@ import json
 import os
 import re
 import sys
+from html import unescape
 from html.parser import HTMLParser
 from datetime import datetime, timezone
 
@@ -75,7 +76,7 @@ def load_prompt(path):
 
 
 def _strip_html(text):
-    return re.sub(r"<[^>]+>", " ", text or "").strip()
+    return " ".join(unescape(re.sub(r"<[^>]+>", " ", text or "")).split())
 
 
 def _article_excerpt(item):
@@ -112,6 +113,65 @@ def build_source_material(item):
         parts.append(f"Published: {item.published:%Y-%m-%d}")
     parts.append(f"URL: {item.url}")
     return "\n".join(parts)
+
+
+def has_substantive_source(item):
+    """Reject title-only feed entries before they consume a generation call."""
+    article = _article_excerpt(item).strip()
+    if len(article) >= 240:
+        return True
+    summary = _strip_html(getattr(item, "summary", ""))
+    title = " ".join(str(getattr(item, "title", "")).split())
+    if len(summary) < 180:
+        return False
+    summary_words = set(re.findall(r"[a-z0-9]+", summary.lower()))
+    title_words = set(re.findall(r"[a-z0-9]+", title.lower()))
+    added_words = summary_words - title_words
+    return len(added_words) >= 12
+
+
+def _take_bsky_chunk(text, minimum, maximum):
+    words = text.split()
+    chunk = []
+    length = 0
+    for word in words:
+        candidate = length + (1 if chunk else 0) + len(word)
+        if candidate > maximum:
+            break
+        chunk.append(word)
+        length = candidate
+    if length < minimum:
+        return "", text
+    used = len(chunk)
+    return " ".join(chunk), " ".join(words[used:])
+
+
+def repair_bsky_thread(x_thread, website="https://farrukh.top"):
+    """Build a compliant Bluesky thread from already generated X copy."""
+    cta = f"Want help with SEO, GEO or local search? \u2192 {website}"
+    cleaned = []
+    for value in x_thread or []:
+        value = re.sub(r"https?://\S+", "", value or "")
+        value = value.replace("Want help with SEO, GEO or local search?", "")
+        value = " ".join(value.split()).strip(" -\u2192")
+        if value and len(value) >= 35:
+            cleaned.append(value)
+    body = " ".join(cleaned)
+    final_min = max(1, 250 - len(cta) - 2)
+    final_max = 290 - len(cta) - 2
+    post_count = 3 if len(body) >= (500 + final_min) else 2
+    chunks = []
+    remaining = body
+    for _ in range(post_count - 1):
+        chunk, remaining = _take_bsky_chunk(remaining, 250, 290)
+        if not chunk:
+            return []
+        chunks.append(chunk)
+    final_body, _ = _take_bsky_chunk(remaining, final_min, final_max)
+    if not final_body:
+        return []
+    chunks.append(f"{final_body}\n\n{cta}")
+    return chunks
 
 
 def build_user_message(user_template, item, topic_category="", practitioner_note="", matching_page=None):
