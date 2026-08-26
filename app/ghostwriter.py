@@ -2,6 +2,7 @@ import json
 import os
 import re
 import sys
+from html.parser import HTMLParser
 from datetime import datetime, timezone
 
 import requests
@@ -21,6 +22,27 @@ class RateLimitedError(Exception):
     def __init__(self, message, retry_after=None):
         super().__init__(message)
         self.retry_after = retry_after
+
+
+class _ArticleTextParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.skip = 0
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"script", "style", "nav", "header", "footer", "form", "aside"}:
+            self.skip += 1
+
+    def handle_endtag(self, tag):
+        if tag in {"script", "style", "nav", "header", "footer", "form", "aside"} and self.skip:
+            self.skip -= 1
+
+    def handle_data(self, data):
+        if not self.skip:
+            value = " ".join(data.split())
+            if len(value) >= 30:
+                self.parts.append(value)
 
 
 def _retry_after(resp):
@@ -49,10 +71,35 @@ def _strip_html(text):
     return re.sub(r"<[^>]+>", " ", text or "").strip()
 
 
+def _article_excerpt(item):
+    cached = getattr(item, "article_excerpt", None)
+    if cached is not None:
+        return cached
+    excerpt = ""
+    try:
+        response = requests.get(
+            item.url,
+            headers={"User-Agent": "seo-autopost-bot/1.0"},
+            timeout=8,
+        )
+        response.raise_for_status()
+        if "html" in response.headers.get("Content-Type", "").lower():
+            parser = _ArticleTextParser()
+            parser.feed(response.text[:1_000_000])
+            excerpt = "\n".join(parser.parts)[:6000]
+    except requests.RequestException:
+        pass
+    item.article_excerpt = excerpt
+    return excerpt
+
+
 def build_source_material(item):
     parts = [f"Title: {item.title}"]
     if item.summary:
         parts.append(f"Summary: {_strip_html(item.summary)}")
+    article = _article_excerpt(item)
+    if article:
+        parts.append(f"Article excerpt:\n{article}")
     parts.append(f"Source: {item.source}")
     if item.published:
         parts.append(f"Published: {item.published:%Y-%m-%d}")
@@ -92,7 +139,16 @@ def _endpoint():
     return base.rstrip("/") + "/chat/completions"
 
 
-def generate(item, system_template, user_template, topic_category="", practitioner_note="", matching_page=None, platforms=None):
+def generate(
+    item,
+    system_template,
+    user_template,
+    topic_category="",
+    practitioner_note="",
+    matching_page=None,
+    platforms=None,
+    recent_hooks=None,
+):
     api_key = os.getenv("OPENAI_API_KEY")
     if not api_key:
         return None
@@ -108,12 +164,16 @@ def generate(item, system_template, user_template, topic_category="", practition
                 f"{user}\n\nGenerate content for ONLY these platforms: {', '.join(keep)}. "
                 f"Do NOT output any other platform. If a platform is not listed, omit it from the threads object."
             )
+    if recent_hooks:
+        hooks = "\n".join(f"- {hook}" for hook in list(recent_hooks)[-30:])
+        user += f"\n\nDo not reuse or closely paraphrase these recent hooks:\n{hooks}"
     _print(f"[ghostwriter] source: {item.title} | {item.source} | {item.url}")
     _print(f"[ghostwriter] SOURCE_MATERIAL:\n{build_source_material(item)}")
     import time as _time
 
     last_exc = None
-    for attempt in range(3):
+    max_attempts = 2
+    for attempt in range(max_attempts):
         try:
             resp = requests.post(
                 _endpoint(),
@@ -134,13 +194,13 @@ def generate(item, system_template, user_template, topic_category="", practition
             )
             if resp.status_code == 429:
                 wait = _retry_after(resp)
-                if wait is None or wait > 45:
+                if wait is None or wait > 15 or attempt == max_attempts - 1:
                     raise RateLimitedError(
                         f"rate limited by {os.getenv('OPENAI_MODEL')} (retry after ~{wait:.0f}s)" if wait
                         else f"rate limited by {os.getenv('OPENAI_MODEL')}",
                         retry_after=wait,
                     )
-                _print(f"[ghostwriter] rate limited (429), retry {attempt + 1}/3 in {wait:.1f}s")
+                _print(f"[ghostwriter] rate limited (429), retry once in {wait:.1f}s")
                 _time.sleep(wait)
                 continue
             resp.raise_for_status()
@@ -171,17 +231,19 @@ def generate(item, system_template, user_template, topic_category="", practition
             last_exc = exc
             if getattr(exc.response, "status_code", None) == 429:
                 wait = _retry_after(exc.response)
-                if wait is None or wait > 45:
+                if wait is None or wait > 15 or attempt == max_attempts - 1:
                     raise RateLimitedError(
                         f"rate limited by {os.getenv('OPENAI_MODEL')} (retry after ~{wait:.0f}s)" if wait
                         else f"rate limited by {os.getenv('OPENAI_MODEL')}",
                         retry_after=wait,
                     )
-                _print(f"[ghostwriter] rate limited (429), retry {attempt + 1}/3 in {wait:.1f}s")
+                _print(f"[ghostwriter] rate limited (429), retry once in {wait:.1f}s")
                 _time.sleep(wait)
                 continue
             _print(f"[ghostwriter] API error: {type(exc).__name__}: {exc}")
             return None
+        except RateLimitedError:
+            raise
         except Exception as exc:
             last_exc = exc
             _print(f"[ghostwriter] API error: {type(exc).__name__}: {exc}")

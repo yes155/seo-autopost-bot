@@ -1,9 +1,8 @@
 name: daily-social-autopost
 
 on:
-  schedule:
-    - cron: "30 7 * * *"
-    - cron: "30 14 * * *"
+  # Bluesky scheduling is handled by bsky_scheduler.py on the local machine.
+  # Keep this workflow manual to avoid a second independent scheduler.
   workflow_dispatch:
 
 env:
@@ -17,6 +16,8 @@ env:
   OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
   OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
   OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+  KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+  KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
 
 permissions:
   contents: write
@@ -39,6 +40,7 @@ jobs:
 
       - name: Run pipeline
         run: |
+          test -n "$KV_REST_API_URL" && test -n "$KV_REST_API_TOKEN"
           python main.py --config config/config.yaml --json --posts 2
 
       - name: Commit updated state

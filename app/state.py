@@ -1,7 +1,10 @@
 import contextlib
 import json
 import os
+import tempfile
 from datetime import datetime, timedelta
+
+from app.urls import canonical_url
 
 try:
     import fcntl
@@ -16,8 +19,13 @@ except ImportError:
 
 @contextlib.contextmanager
 def _file_lock(path):
-    lock = open(path + ".lock", "w")
+    lock = open(path + ".lock", "a+b")
     try:
+        lock.seek(0, os.SEEK_END)
+        if lock.tell() == 0:
+            lock.write(b"0")
+            lock.flush()
+        lock.seek(0)
         if fcntl:
             fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
         elif msvcrt:
@@ -35,6 +43,21 @@ def _file_lock(path):
         lock.close()
 
 
+def _atomic_write_json(path, data):
+    directory = os.path.dirname(path) or "."
+    os.makedirs(directory, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".state-", suffix=".tmp", dir=directory)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, path)
+    finally:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+
+
 class State:
     def __init__(self, path):
         self.path = path
@@ -50,10 +73,9 @@ class State:
         self.data.setdefault("hooks", [])
 
     def save(self):
-        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
         with _file_lock(self.path):
-            with open(self.path, "w", encoding="utf-8") as f:
-                json.dump(self.data, f, indent=2)
+            _atomic_write_json(self.path, self.data)
 
     @contextlib.contextmanager
     def edit(self):
@@ -64,7 +86,7 @@ class State:
         yielded instance so concurrent dashboard/scheduler runs cannot lose
         budget or history updates.
         """
-        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
         with _file_lock(self.path):
             fresh = State.__new__(State)
             fresh.path = self.path
@@ -79,14 +101,19 @@ class State:
             fresh.data.setdefault("history", [])
             fresh.data.setdefault("hooks", [])
             yield fresh
-            with open(self.path, "w", encoding="utf-8") as f:
-                json.dump(fresh.data, f, indent=2)
+            _atomic_write_json(self.path, fresh.data)
+
+    def merge_seen(self, urls):
+        with self.edit() as fresh:
+            for url in urls:
+                fresh.mark_seen(url)
 
     def is_seen(self, url):
-        return url in self.data["seen"]
+        key = canonical_url(url)
+        return any(canonical_url(existing) == key for existing in self.data["seen"])
 
     def mark_seen(self, url):
-        if url not in self.data["seen"]:
+        if not self.is_seen(url):
             self.data["seen"].append(url)
 
     def budget(self, platform):

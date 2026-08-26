@@ -1,5 +1,6 @@
 import base64
-import json
+import hashlib
+import hmac
 import os
 import sys
 import uuid
@@ -16,9 +17,11 @@ from dotenv import load_dotenv
 
 load_dotenv(ROOT / ".env")
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 
 from app import pipeline
+from app.ghostwriter import RateLimitedError
+from app.remote_state import RedisRest, RemoteStateError, SourceLedger
 
 # Vercel functions have a read-only filesystem except /tmp — redirect media output there.
 import tempfile
@@ -42,16 +45,27 @@ site_module.CACHE_FILE = os.path.join(_MEDIA_TMP, "site_cache.json")
 app = Flask(__name__, template_folder="templates")
 CONFIG = ROOT / "config" / "config.yaml"
 
-KV_URL = os.getenv("KV_REST_API_URL", "")
-KV_TOKEN = os.getenv("KV_REST_API_TOKEN", "")
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
+IS_VERCEL = bool(os.getenv("VERCEL"))
+REDIS = RedisRest.from_env()
 _memory = {"drafts": {}}  # fallback when KV is not configured
+app.secret_key = os.getenv("FLASK_SECRET_KEY") or hashlib.sha256(
+    (ADMIN_TOKEN or "development-only").encode()
+).hexdigest()
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=IS_VERCEL,
+)
 
 
 def _require_admin():
     if not ADMIN_TOKEN:
+        return False
+    if session.get("admin") is True:
         return True
-    return request.headers.get("Authorization") == f"Bearer {ADMIN_TOKEN}"
+    supplied = request.headers.get("Authorization", "")
+    return hmac.compare_digest(supplied, f"Bearer {ADMIN_TOKEN}")
 
 
 def _require_admin_or_403():
@@ -61,27 +75,53 @@ def _require_admin_or_403():
 
 
 def _kv_get(key):
-    if KV_URL and KV_TOKEN:
-        import requests
-
-        r = requests.get(f"{KV_URL}/get/{key}", headers={"Authorization": f"Bearer {KV_TOKEN}"}, timeout=10)
-        if r.ok and r.json().get("result"):
-            return json.loads(r.json()["result"])
+    if REDIS.enabled:
+        return REDIS.get_json(key)
     return _memory.get(key)
 
 
 def _kv_set(key, value):
-    if KV_URL and KV_TOKEN:
-        import requests
-
-        requests.post(
-            f"{KV_URL}/set/{key}",
-            data=json.dumps(value),
-            headers={"Authorization": f"Bearer {KV_TOKEN}", "Content-Type": "application/json"},
-            timeout=10,
-        )
+    if REDIS.enabled:
+        REDIS.set_json(key, value)
     else:
         _memory[key] = value
+
+
+@app.before_request
+def _protect_dashboard():
+    if request.endpoint in {"login"}:
+        return None
+    if not ADMIN_TOKEN:
+        return jsonify({"error": "ADMIN_TOKEN is not configured"}), 503
+    if _require_admin():
+        return None
+    if request.method == "GET":
+        return redirect(url_for("login", next=request.path))
+    return jsonify({"error": "unauthorized"}), 403
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    error = None
+    if not ADMIN_TOKEN:
+        error = "ADMIN_TOKEN is not configured on the server."
+    elif request.method == "POST":
+        supplied = (request.form.get("token") or "").strip()
+        if hmac.compare_digest(supplied, ADMIN_TOKEN):
+            session.clear()
+            session["admin"] = True
+            target = request.args.get("next") or url_for("index")
+            if not target.startswith("/") or target.startswith("//"):
+                target = url_for("index")
+            return redirect(target)
+        error = "Incorrect admin token."
+    return render_template("login.html", error=error), 401 if error else 200
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
 
 
 def _planned_to_item(p):
@@ -136,23 +176,46 @@ def preview():
     import traceback as _tb
 
     try:
+        if IS_VERCEL and not REDIS.enabled:
+            return jsonify({"error": "KV_REST_API_URL and KV_REST_API_TOKEN are required"}), 503
         cfg = pipeline.load_config(CONFIG)
         n = request.args.get("count", "1")
         try:
-            n = min(int(n), 3)
+            n = max(1, min(int(n), 3))
         except ValueError:
             n = 1
         seen_extra = _kv_get("seen_extra") or []
-        planned = pipeline.prepare(CONFIG, count=n, extra_seen=seen_extra, persist=False)
+        practitioner_note = _kv_get("practitioner_note") or ""
+        planned = pipeline.prepare(
+            CONFIG,
+            count=n,
+            extra_seen=seen_extra,
+            persist=False,
+            practitioner_note=practitioner_note,
+        )
         used = [p["item"].url for p in planned if p.get("item")]
-        if used:
-            _kv_set("seen_extra", list(dict.fromkeys(list(seen_extra) + used)))
         items = [_planned_to_item(p) for p in planned]
         drafts = {f"draft_{i}": it for i, it in enumerate(items)}
-        merged = _kv_get("drafts") or {}
-        merged.update(drafts)
-        _kv_set("drafts", merged)
+        _kv_set("drafts", drafts)
+        if used:
+            _kv_set("seen_extra", list(dict.fromkeys(list(seen_extra) + used)))
+            ledger = SourceLedger(REDIS)
+            for prepared in planned:
+                ledger.finalize(
+                    prepared["item"].url,
+                    "drafted",
+                    owner=prepared.get("reservation_owner"),
+                )
         return jsonify(items)
+    except RateLimitedError as exc:
+        response = jsonify(
+            {"error": "generation provider is rate limited", "retry_after": exc.retry_after}
+        )
+        if exc.retry_after:
+            response.headers["Retry-After"] = str(max(1, int(exc.retry_after)))
+        return response, 429
+    except RemoteStateError as exc:
+        return jsonify({"error": "shared state is temporarily unavailable", "detail": str(exc)}), 503
     except Exception:
         _tb.print_exc()
         return jsonify({"error": "generation failed"}), 500

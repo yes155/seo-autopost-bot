@@ -1,12 +1,14 @@
 import hashlib
 import os
 import re
+import uuid
 from datetime import datetime
 
 import yaml
 
 from app import content, ghostwriter, media, research, site
 from app.posters import build_posters
+from app.remote_state import RemoteStateError, SourceLedger
 from app.state import State
 
 URL_RE = re.compile(r"https?://\S+")
@@ -72,7 +74,46 @@ def _cta_for(topic_name, matching_page, brand):
     return f"Want help with SEO, GEO or local search? \u2192 {website}"
 
 
-def prepare(config_path, count=1, extra_seen=(), persist=True, platforms=None):
+def _validate_ghost(ghost, platforms=None):
+    if not isinstance(ghost, dict):
+        return False, "response is not an object"
+    if ghost.get("status") == "insufficient_data":
+        return False, "insufficient_data"
+    if ghost.get("status") != "ready" or not isinstance(ghost.get("threads"), dict):
+        return False, "missing ready threads"
+    required = set(platforms or ("x", "bsky", "linkedin", "facebook", "instagram"))
+    threads = ghost["threads"]
+    if "x" in required:
+        values = threads.get("x")
+        if not isinstance(values, list) or not values or len(values) > 7:
+            return False, "invalid x thread"
+        if any(not isinstance(value, str) or not value.strip() or len(value) > 280 for value in values):
+            return False, "invalid x post"
+    if "bsky" in required:
+        values = threads.get("bsky")
+        if not isinstance(values, list) or not 2 <= len(values) <= 3:
+            return False, "invalid bsky thread"
+        if any(not isinstance(value, str) or len(value.strip()) < 200 or len(value) > 300 for value in values):
+            return False, "invalid bsky post length"
+        if any("farrukh.top" in value for value in values[:-1]):
+            return False, "bsky CTA must appear only in the final post"
+    for name in ("linkedin", "facebook", "instagram"):
+        if name in required and (
+            not isinstance(threads.get(name), str) or not threads.get(name).strip()
+        ):
+            return False, f"invalid {name} body"
+    return True, ""
+
+
+def prepare(
+    config_path,
+    count=1,
+    extra_seen=(),
+    persist=True,
+    platforms=None,
+    practitioner_note=None,
+    reservation_owner=None,
+):
     """Generate planned posts without posting anything. Returns list of dicts.
 
     extra_seen: iterable of URLs to treat as already generated (used by stateless
@@ -89,15 +130,23 @@ def prepare(config_path, count=1, extra_seen=(), persist=True, platforms=None):
     topics = config["topics"]
     prompt = ghostwriter.load_prompt(config["outputs"]["ghostwriter_prompt"])
     user_template = ghostwriter.load_prompt(config["outputs"]["ghostwriter_user_prompt"])
-    practitioner_note = _practitioner_note(config_path)
+    if practitioner_note is None:
+        practitioner_note = _practitioner_note(config_path)
+    ledger = SourceLedger()
+    owner = reservation_owner or uuid.uuid4().hex
 
     candidates = research.fetch_all(config, state, topics)
     planned = []
     selected = 0
-    consecutive_failures = 0
+    persist_seen = []
     for item in candidates:
         if selected >= count:
             break
+
+        if state.is_seen(item.url):
+            continue
+        if not ledger.reserve(item.url, owner):
+            continue
 
         post, topic = content.build_post(item, config, index=selected)
         topic_category = topic.get("category", "") if topic else ""
@@ -108,36 +157,43 @@ def prepare(config_path, count=1, extra_seen=(), persist=True, platforms=None):
                 item, prompt, user_template,
                 topic_category=topic_category, practitioner_note=practitioner_note,
                 matching_page=matching_page, platforms=platforms,
+                recent_hooks=state.recent_hooks(),
             )
         except ghostwriter.RateLimitedError as exc:
             print(f"[pipeline] aborting preview: {exc}")
-            break
+            ledger.release(item.url, owner)
+            raise
         if ghost is None:
-            consecutive_failures += 1
-            if consecutive_failures >= 3:
-                print("[pipeline] no usable content generated (API failing repeatedly), aborting preview")
-                break
-            continue
-        consecutive_failures = 0
-        if ghost.get("status") != "ready" or not ghost.get("threads"):
+            ledger.release(item.url, owner)
+            print("[pipeline] no usable content generated; aborting to protect the API budget")
+            break
+        valid, reason = _validate_ghost(ghost, platforms=platforms)
+        if not valid:
             state.mark_seen(item.url)
+            persist_seen.append(item.url)
+            ledger.finalize(item.url, "rejected", owner=owner)
+            print(f"[pipeline] rejected source: {reason} | {item.url}")
             continue
         threads = ghost.get("threads") or {}
-        x_thread = [t.strip() for t in threads.get("x", []) if t and t.strip()][:7]
-        bsky_thread = [t.strip() for t in threads.get("bsky", []) if t and t.strip()][:3]
+        x_thread = [t.strip() for t in threads.get("x", [])][:7]
+        bsky_thread = [t.strip() for t in threads.get("bsky", [])][:3]
         if platforms and "x" not in platforms:
             if not bsky_thread:
                 state.mark_seen(item.url)
+                persist_seen.append(item.url)
+                ledger.finalize(item.url, "rejected", owner=owner)
                 continue
             x_thread = []
         elif not x_thread:
             state.mark_seen(item.url)
+            persist_seen.append(item.url)
+            ledger.finalize(item.url, "rejected", owner=owner)
             continue
         tag_topic = _topic_for_tag(ghost.get("topic_tag"), topics)
         if tag_topic:
             topic = tag_topic
         post.thread = x_thread
-        post.bsky_thread = bsky_thread or x_thread[:1]
+        post.bsky_thread = bsky_thread
         post.source_citation = ghost.get("source_citation")
         post.topic_tag = ghost.get("topic_tag")
         for platform, limit in (("x", 280), ("bsky", 300), ("linkedin", 1500)):
@@ -147,10 +203,6 @@ def prepare(config_path, count=1, extra_seen=(), persist=True, platforms=None):
             first = pool[0]
             link = item.url if any(item.url in t for t in pool) else None
             post.text[platform] = _fit_thread_text(first, limit, link)
-        site_url = config["brand"].get("website", "https://farrukh.top")
-        if site_url not in post.text.get("bsky", ""):
-            bsky_text = f"{post.text.get('bsky', '')}\n\n{site_url}".strip()
-            post.text["bsky"] = _fit_thread_text(bsky_text, 300, site_url)
         post.longform = {
             "linkedin": threads.get("linkedin", "").strip(),
             "facebook": threads.get("facebook", "").strip(),
@@ -180,12 +232,16 @@ def prepare(config_path, count=1, extra_seen=(), persist=True, platforms=None):
                 "topic": topic,
                 "media_path": media_path,
                 "matching_page": matching_page,
+                "reservation_owner": owner,
             }
         )
         state.mark_seen(item.url)
+        if persist:
+            persist_seen.append(item.url)
+            ledger.finalize(item.url, "drafted", owner=owner)
         selected += 1
-    if persist:
-        state.save()
+    if persist and persist_seen:
+        State(config["outputs"]["state_file"]).merge_seen(persist_seen)
     return planned
 
 
@@ -193,52 +249,67 @@ def run(config_path, dry_run=False, only=None, count=1):
     config = load_config(config_path)
     state = State(config["outputs"]["state_file"])
     posters = build_posters(config)
+    ledger = SourceLedger()
+    if not dry_run and not ledger.enabled:
+        raise RuntimeError(
+            "Shared KV credentials are required for automatic posting; "
+            "set KV_REST_API_URL and KV_REST_API_TOKEN"
+        )
 
     planned = prepare(config_path, count=count, persist=False, platforms=only)
     results = []
     notices = []
-    with state.edit() as st:
-        for planned_post in planned:
-            post = planned_post["post"]
-            item = planned_post["item"]
-            any_ok = False
-            for platform in config["platforms"]:
-                name = platform["name"]
-                if not platform.get("enabled"):
-                    continue
-                if platform.get("mode") != "auto":
-                    continue
-                if only and name not in only:
-                    continue
-                poster = posters.get(name)
-                if poster is None:
-                    continue
-                if not poster.can_post(st):
-                    notices.append(f"{name}: budget reached (monthly {st.budget(name)['month_count']}/{platform['monthly_cap']})")
-                    continue
-                try:
-                    ok = poster.post(post, dry_run=dry_run)
-                    status = "posted" if ok else "failed"
-                except Exception as exc:
-                    ok = False
-                    status = f"error: {exc}"
-                    print(f"[{name}] error: {exc}")
-                if ok and not dry_run:
+    successful_items = 0
+    for planned_post in planned:
+        post = planned_post["post"]
+        item = planned_post["item"]
+        owner = planned_post.get("reservation_owner")
+        any_ok = False
+        for platform in config["platforms"]:
+            name = platform["name"]
+            if not platform.get("enabled") or platform.get("mode") != "auto":
+                continue
+            if only and name not in only:
+                continue
+            poster = posters.get(name)
+            if poster is None:
+                continue
+            budget_state = State(config["outputs"]["state_file"])
+            if not poster.can_post(budget_state):
+                budget = budget_state.budget(name)
+                notices.append(
+                    f"{name}: budget reached (monthly {budget['month_count']}/{platform['monthly_cap']})"
+                )
+                continue
+            try:
+                ok = poster.post(post, dry_run=dry_run)
+                status = "dry-run" if dry_run and ok else "posted" if ok else "failed"
+            except Exception as exc:
+                ok = False
+                status = f"error: {exc}"
+                print(f"[{name}] error: {exc}")
+            if ok and not dry_run:
+                with state.edit() as st:
                     st.record_post(name)
                     st.record_history(name, post.text.get(name, ""), item.source, item.url)
                     st.record_hook(name, post.text.get(name, ""))
-                    any_ok = True
-                results.append(f"{name}: {status}")
-            # Only retire the item once at least one platform actually posted it
-            # (or in dry-run). Failed/errored runs keep the item available for retry.
-            if dry_run or any_ok:
-                st.mark_seen(item.url)
+                    st.mark_seen(item.url)
+                any_ok = True
+            results.append(f"{name}: {status}")
+        if any_ok:
+            successful_items += 1
+            try:
+                ledger.finalize(item.url, "posted", owner=owner)
+            except RemoteStateError as exc:
+                print(f"[pipeline] remote ledger update failed after posting: {exc}")
+        else:
+            ledger.release(item.url, owner)
 
     summary = {
         "date": datetime.now().isoformat(),
         "dry_run": dry_run,
         "items": len(planned),
-        "posted": len(planned),
+        "posted": successful_items,
         "details": [],
     }
     return summary, results, notices
