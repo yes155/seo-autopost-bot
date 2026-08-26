@@ -12,6 +12,7 @@ PRACTITIONER_NOTE_CHARS = 1000
 RECENT_HOOK_COUNT = 5
 RECENT_HOOK_CHARS = 160
 DEFAULT_REQUEST_TIMEOUT = 90
+DEFAULT_COMPOUND_FALLBACK_MODEL = "openai/gpt-oss-120b"
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -153,6 +154,31 @@ def _request_timeout():
     return max(10, min(value, 240))
 
 
+def _error_detail(resp):
+    """Return a short provider error without logging headers or credentials."""
+    try:
+        detail = resp.json().get("error", {}).get("message", "")
+    except Exception:
+        detail = getattr(resp, "text", "")
+    return " ".join(str(detail or "").split())[:400]
+
+
+def _completion_payload(model, system, user, platforms):
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ],
+        "temperature": 0.6,
+        "max_tokens": 700 if platforms and set(platforms) == {"bsky"} else 1600,
+    }
+    if model.startswith("openai/gpt-oss-"):
+        payload["reasoning_effort"] = "low"
+        payload["response_format"] = {"type": "json_object"}
+    return payload
+
+
 def generate(
     item,
     system_template,
@@ -188,6 +214,12 @@ def generate(
     _print(f"[ghostwriter] SOURCE_MATERIAL:\n{build_source_material(item)}")
     import time as _time
 
+    model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+    fallback_model = os.getenv(
+        "OPENAI_FALLBACK_MODEL",
+        DEFAULT_COMPOUND_FALLBACK_MODEL if model.startswith("groq/compound") else "",
+    ).strip()
+    active_model = model
     last_exc = None
     max_attempts = 2
     for attempt in range(max_attempts):
@@ -198,28 +230,34 @@ def generate(
                     "Authorization": f"Bearer {api_key}",
                     "Content-Type": "application/json",
                 },
-                json={
-                    "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
-                    "messages": [
-                        {"role": "system", "content": system},
-                        {"role": "user", "content": user},
-                    ],
-                    "temperature": 0.6,
-                    "max_tokens": 700 if platforms and set(platforms) == {"bsky"} else 1600,
-                },
+                json=_completion_payload(active_model, system, user, platforms),
                 timeout=_request_timeout(),
             )
             if resp.status_code == 429:
                 wait = _retry_after(resp)
                 if wait is None or wait > 15 or attempt == max_attempts - 1:
                     raise RateLimitedError(
-                        f"rate limited by {os.getenv('OPENAI_MODEL')} (retry after ~{wait:.0f}s)" if wait
-                        else f"rate limited by {os.getenv('OPENAI_MODEL')}",
+                        f"rate limited by {active_model} (retry after ~{wait:.0f}s)" if wait
+                        else f"rate limited by {active_model}",
                         retry_after=wait,
                     )
                 _print(f"[ghostwriter] rate limited (429), retry once in {wait:.1f}s")
                 _time.sleep(wait)
                 continue
+            if resp.status_code == 413:
+                detail = _error_detail(resp)
+                if attempt == 0 and fallback_model and fallback_model != active_model:
+                    _print(
+                        f"[ghostwriter] {active_model} rejected the request (413); "
+                        f"retrying once with {fallback_model}"
+                    )
+                    active_model = fallback_model
+                    continue
+                _print(
+                    f"[ghostwriter] API error: 413 request rejected by {active_model}"
+                    + (f": {detail}" if detail else "")
+                )
+                return None
             resp.raise_for_status()
             data = resp.json()
             content = data["choices"][0]["message"]["content"]
@@ -250,8 +288,8 @@ def generate(
                 wait = _retry_after(exc.response)
                 if wait is None or wait > 15 or attempt == max_attempts - 1:
                     raise RateLimitedError(
-                        f"rate limited by {os.getenv('OPENAI_MODEL')} (retry after ~{wait:.0f}s)" if wait
-                        else f"rate limited by {os.getenv('OPENAI_MODEL')}",
+                        f"rate limited by {active_model} (retry after ~{wait:.0f}s)" if wait
+                        else f"rate limited by {active_model}",
                         retry_after=wait,
                     )
                 _print(f"[ghostwriter] rate limited (429), retry once in {wait:.1f}s")
