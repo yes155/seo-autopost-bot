@@ -79,6 +79,14 @@ class PromptBudgetTests(unittest.TestCase):
         )
         self.assertNotIn("n" * (ghostwriter.PRACTITIONER_NOTE_CHARS + 1), message)
 
+    def test_request_timeout_is_long_enough_for_compound(self):
+        with patch.dict(os.environ, {"OPENAI_TIMEOUT_SECONDS": "75"}, clear=False):
+            self.assertEqual(ghostwriter._request_timeout(), 75)
+        with patch.dict(os.environ, {"OPENAI_TIMEOUT_SECONDS": "invalid"}, clear=False):
+            self.assertEqual(
+                ghostwriter._request_timeout(), ghostwriter.DEFAULT_REQUEST_TIMEOUT
+            )
+
     @patch.dict(os.environ, {"OPENAI_API_KEY": "test"}, clear=False)
     @patch("app.ghostwriter.requests.post")
     def test_all_platform_completion_budget(self, post):
@@ -118,4 +126,3 @@ class PromptBudgetTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
